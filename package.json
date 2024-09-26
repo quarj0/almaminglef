@@ -23,7 +23,7 @@
     "css-select": "^4.3.0",
     "dependency": "^0.0.1",
 
-    "express": "^4.19.2",
+    "express": "^4.21.0",
     "mysql2": "^3.9.8",
 
     "express": "^4.19.2",
