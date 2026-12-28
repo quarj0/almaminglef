@@ -55,12 +55,24 @@ function Discover() {
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") event.preventDefault();
       if (event.key === "ArrowLeft") {
-        const result = pass(person.id);
-        toast(result.limited ? "Daily introductions are used up." : `Not now for ${person.name}.`);
+        void (async () => {
+          const result = await pass(person.id);
+          toast(result.error ? result.error : result.limited ? "Daily introductions are used up." : `Not now for ${person.name}.`);
+        })();
       }
       if (event.key === "ArrowRight") {
-        const result = like(person.id);
-        toast(result.limited ? "Daily introductions are used up." : result.match ? `You and ${person.name} can talk.` : `Saved interest in ${person.name}.`);
+        void (async () => {
+          const result = await like(person.id);
+          toast(
+            result.error
+              ? result.error
+              : result.limited
+                ? "Daily introductions are used up."
+                : result.match
+                  ? `You and ${person.name} can talk.`
+                  : `Saved interest in ${person.name}.`,
+          );
+        })();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -142,8 +154,10 @@ function Discover() {
               type="button"
               className={quietBtn}
               onClick={() => {
-                const result = rewind();
-                toast(result.ok ? "That pass is back in the deck." : result.error);
+                void (async () => {
+                  const result = await rewind();
+                  toast(result.ok ? "That pass is back in the deck." : result.error);
+                })();
               }}
             >
               {premium
@@ -183,8 +197,10 @@ function Discover() {
                 type="button"
                 className={quietBtn}
                 onClick={() => {
-                  const result = pass(person.id);
-                  toast(result.limited ? "Daily introductions are used up." : `Not now for ${person.name}.`);
+                  void (async () => {
+                    const result = await pass(person.id);
+                    toast(result.error ? result.error : result.limited ? "Daily introductions are used up." : `Not now for ${person.name}.`);
+                  })();
                 }}
               >
                 Not now
@@ -196,8 +212,18 @@ function Discover() {
                 type="button"
                 className={primaryBtn}
                 onClick={() => {
-                  const result = like(person.id);
-                  toast(result.limited ? "Daily introductions are used up." : result.match ? `You and ${person.name} can talk.` : `Interest saved.`);
+                  void (async () => {
+                    const result = await like(person.id);
+                    toast(
+                      result.error
+                        ? result.error
+                        : result.limited
+                          ? "Daily introductions are used up."
+                          : result.match
+                            ? `You and ${person.name} can talk.`
+                            : "Interest saved.",
+                    );
+                  })();
                 }}
               >
                 Connect
@@ -208,14 +234,16 @@ function Discover() {
                   className={quietBtn}
                   disabled={superDay === new Date().toISOString().slice(0, 10)}
                   onClick={() => {
-                    const result = sendSuper(person.id);
-                    toast(
-                      result.ok
-                        ? result.match
-                          ? `You and ${person.name.split(" ")[0]} can talk.`
-                          : `${person.name.split(" ")[0]} will see a priority introduction.`
-                        : result.error,
-                    );
+                    void (async () => {
+                      const result = await sendSuper(person.id);
+                      toast(
+                        result.ok
+                          ? result.match
+                            ? `You and ${person.name.split(" ")[0]} can talk.`
+                            : `${person.name.split(" ")[0]} will see a priority introduction.`
+                          : result.error,
+                      );
+                    })();
                   }}
                 >
                   {superDay === new Date().toISOString().slice(0, 10) ? "Priority introduction used" : "Priority introduction"}

@@ -4,6 +4,7 @@ import { Portrait, PublicFrame, primaryBtn, quietBtn } from "@/components/alma/c
 import { lookingFor, universities } from "@/lib/alma/catalog";
 import { roster } from "@/lib/alma/roster";
 import { afterHydration, useAlma } from "@/lib/alma/store";
+import { roomOn } from "@/lib/alma/room";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -55,6 +56,11 @@ function Home() {
             <Link to="/join" className={`${primaryBtn} w-full sm:w-auto`}>
               Join your campus
             </Link>
+            {roomOn() ? (
+              <Link to="/sign-in" className={`${quietBtn} w-full sm:w-auto`}>
+                Sign in
+              </Link>
+            ) : (
             <button
               type="button"
               className={`${quietBtn} w-full sm:w-auto`}
@@ -67,6 +73,7 @@ function Home() {
             >
               Look around first
             </button>
+            )}
           </div>
           <ul className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
             {["Same campuses", "Mutual chat", "Block and report"].map((item) => (

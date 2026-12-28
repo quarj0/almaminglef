@@ -85,15 +85,17 @@ function GroupsPage() {
           className="mb-6 grid gap-4 rounded-card border border-line bg-surface p-5"
           onSubmit={(event) => {
             event.preventDefault();
-            const result = startCircle(title, detail, subject);
-            if (!result.ok) {
-              setStartError(result.error);
-              return;
-            }
-            setStartError("");
-            setStarting(false);
-            setView("Student-started");
-            toast.success("Your circle is listed. You are already in it.");
+            void (async () => {
+              const result = await startCircle(title, detail, subject);
+              if (!result.ok) {
+                setStartError(result.error);
+                return;
+              }
+              setStartError("");
+              setStarting(false);
+              setView("Student-started");
+              toast.success("Your circle is listed. You are already in it.");
+            })();
           }}
         >
           <h2 className="text-2xl">One circle this month</h2>
@@ -138,8 +140,10 @@ function GroupsPage() {
         <ul className="grid gap-4 lg:grid-cols-2">
           {rooms.map((circle) => (
             <CircleCard key={circle.id} circle={circle} people={people} meId={me?.id} joined={joined.includes(circle.id)} plus={plus} onToggle={() => {
-              const result = toggleCircle(circle.id);
-              if (!result.ok) toast(result.error);
+              void (async () => {
+                const result = await toggleCircle(circle.id);
+                if (!result.ok) toast(result.error);
+              })();
             }} />
           ))}
         </ul>

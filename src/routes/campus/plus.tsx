@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Field, fieldClass, PageTitle, primaryBtn, quietBtn } from "@/components/alma/chrome";
+import { roomOn } from "@/lib/alma/room";
 import { hasPlus, hasPremium, useAlma } from "@/lib/alma/store";
 
 export const Route = createFileRoute("/campus/plus")({ component: PlusPage });
@@ -91,8 +92,8 @@ function PlusPage() {
             This month
           </h2>
           <p className="text-muted">
-            {premium ? "Premium is on for this device. " : "Plus is on for this device. "}
-            Preview billing did not send a mobile-money request.
+            {premium ? "Premium is on. " : "Plus is on. "}
+            {roomOn() ? "Paystack confirmed this plan." : "Preview billing did not send a mobile-money request."}
             {premium ? " Quiet browse is on." : ""}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -101,8 +102,10 @@ function PlusPage() {
               className={primaryBtn}
               disabled={boosted}
               onClick={() => {
-                const result = boost();
-                toast(result.ok ? "Your profile leads the list until midnight." : result.error);
+                void (async () => {
+                  const result = await boost();
+                  toast(result.ok ? "Your profile leads the list until midnight." : result.error);
+                })();
               }}
             >
               {boosted ? "Boost already used today" : "Boost until midnight"}
@@ -111,8 +114,16 @@ function PlusPage() {
               type="button"
               className={quietBtn}
               onClick={() => {
-                cancelPlus();
-                toast("The paid plan ended on this device.");
+                void (async () => {
+                  const result = await cancelPlus();
+                  toast(
+                    result.ok
+                      ? roomOn()
+                        ? "The plan is off. A charge already taken is not refunded."
+                        : "The paid plan ended on this device."
+                      : result.error,
+                  );
+                })();
               }}
             >
               End plan
@@ -125,17 +136,24 @@ function PlusPage() {
           className="grid max-w-xl gap-4 rounded-card border border-line bg-surface p-5"
           onSubmit={(event) => {
             event.preventDefault();
-            const result = choice === "premium" ? subscribePremium(phone) : subscribePlus(phone);
-            if (!result.ok) {
-              setError(result.error);
-              return;
-            }
-            setError("");
-            toast.success(choice === "premium" ? "Alma Premium is on. Nothing was charged." : "Alma Plus is on. Nothing was charged.");
+            void (async () => {
+              const result = await (choice === "premium" ? subscribePremium(phone) : subscribePlus(phone));
+              if (!result.ok) {
+                setError(result.error);
+                return;
+              }
+              setError("");
+              if (roomOn()) return;
+              toast.success(choice === "premium" ? "Alma Premium is on. Nothing was charged." : "Alma Plus is on. Nothing was charged.");
+            })();
           }}
         >
           <h2 className="text-2xl">{plus ? "Move to Alma Premium" : "Pay with mobile money"}</h2>
-          <p className="text-sm text-muted">MTN, Telecel, or AirtelTigo. This checkout is a preview — no charge is sent.</p>
+          <p className="text-sm text-muted">
+            {roomOn()
+              ? "MTN, Telecel, or AirtelTigo. You confirm the amount on Paystack. The plan starts after the payment succeeds."
+              : "MTN, Telecel, or AirtelTigo. This checkout is a preview — no charge is sent."}
+          </p>
           {plus ? null : (
             <fieldset className="grid gap-2 border-0 p-0">
               <legend className="text-sm font-semibold">Plan</legend>

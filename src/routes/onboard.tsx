@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Field, fieldClass, primaryBtn, PublicFrame } from "@/components/alma/chrome";
 import { genders, lookingFor, universities, years } from "@/lib/alma/catalog";
-import { needsOnboarding, useAlma } from "@/lib/alma/store";
+import { needsOnboarding, openRoom, useAlma } from "@/lib/alma/store";
 import type { Gender, Intent } from "@/lib/alma/types";
 
 export const Route = createFileRoute("/onboard")({ component: Onboard });
@@ -24,8 +24,12 @@ function Onboard() {
   const [intent, setIntent] = useState<Intent | "">("");
 
   useEffect(() => {
-    if (useAlma.persist.hasHydrated()) useAlma.getState().setHydrated(true);
-    return useAlma.persist.onFinishHydration(() => useAlma.getState().setHydrated(true));
+    let cancel = false;
+    const start = () => {
+      if (!cancel) void openRoom();
+    };
+    if (useAlma.persist.hasHydrated()) start();
+    return useAlma.persist.onFinishHydration(start);
   }, []);
 
   useEffect(() => {
@@ -61,13 +65,15 @@ function Onboard() {
             setError("Say what you are here for.");
             return;
           }
-          const result = completeOnboard({ university, course, year, dob, gender, lookingFor: intent });
-          if (!result.ok) {
-            setError(result.error);
-            return;
-          }
-          toast.success("Campus profile ready.");
-          navigate({ to: "/campus" });
+          void (async () => {
+            const result = await completeOnboard({ university, course, year, dob, gender, lookingFor: intent });
+            if (!result.ok) {
+              setError(result.error);
+              return;
+            }
+            toast.success("Campus profile ready.");
+            navigate({ to: "/campus" });
+          })();
         }}
       >
         <div>

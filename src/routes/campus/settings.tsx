@@ -107,15 +107,17 @@ function SettingsPage() {
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          const result = changePassword(current, next);
-          if (!result.ok) {
-            setPasswordError(result.error);
-            return;
-          }
-          setCurrent("");
-          setNext("");
-          setPasswordError("");
-          toast.success("Password updated on this device.");
+          void (async () => {
+            const result = await changePassword(current, next);
+            if (!result.ok) {
+              setPasswordError(result.error);
+              return;
+            }
+            setCurrent("");
+            setNext("");
+            setPasswordError("");
+            toast.success("Password updated.");
+          })();
         }}
       >
         <h2 className="text-2xl">Password</h2>
@@ -163,12 +165,14 @@ function SettingsPage() {
         className="grid gap-4 rounded-card border border-line bg-surface p-5"
         onSubmit={(event) => {
           event.preventDefault();
-          const result = removeAccount(confirmName);
-          if (!result.ok) {
-            setDeleteError(result.error);
-            return;
-          }
-          navigate({ to: "/" });
+          void (async () => {
+            const result = await removeAccount(confirmName);
+            if (!result.ok) {
+              setDeleteError(result.error);
+              return;
+            }
+            navigate({ to: "/" });
+          })();
         }}
       >
         <h2 className="text-2xl">Delete account</h2>

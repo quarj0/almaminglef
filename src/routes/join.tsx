@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Field, fieldClass, primaryBtn, PublicFrame } from "@/components/alma/chrome";
+import { roomOn } from "@/lib/alma/room";
 import { useAlma } from "@/lib/alma/store";
 
 export const Route = createFileRoute("/join")({ component: Join });
@@ -29,12 +30,18 @@ function Join() {
             setError("Agree to the community standards before joining.");
             return;
           }
-          const result = register(form);
-          if (!result.ok) {
-            setError(result.error);
-            return;
-          }
-          navigate({ to: "/verify", search: { email: form.email.trim().toLowerCase(), code: result.code } });
+          void (async () => {
+            const result = await register(form);
+            if (!result.ok) {
+              setError(result.error);
+              return;
+            }
+            if (!result.code) {
+              navigate({ to: "/onboard" });
+              return;
+            }
+            navigate({ to: "/verify", search: { email: form.email.trim().toLowerCase(), code: result.code } });
+          })();
         }}
       >
         <div>
@@ -57,7 +64,7 @@ function Join() {
         <Field id="username" label="Username" hint="3–20 letters, numbers, dots, or underscores.">
           <input className={fieldClass} autoComplete="username" required value={form.username} onChange={(event) => set("username", event.target.value)} />
         </Field>
-        <Field id="email" label="Email" hint="A campus address is best. Mail delivery is preview-only for now.">
+        <Field id="email" label="Email" hint={roomOn() ? "Use an email you can open later." : "A campus address is best. Mail delivery is preview-only for now."}>
           <input className={fieldClass} type="email" autoComplete="email" required value={form.email} onChange={(event) => set("email", event.target.value)} />
         </Field>
         <Field id="password" label="Password" hint="At least 8 characters.">

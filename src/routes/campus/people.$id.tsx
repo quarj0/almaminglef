@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { PageTitle, Portrait, fieldClass, primaryBtn, quietBtn } from "@/components/alma/chrome";
 import { reportReasons } from "@/lib/alma/catalog";
 import { hasPlus, hasPremium, useAlma } from "@/lib/alma/store";
+import { roomOn } from "@/lib/alma/room";
 
 export const Route = createFileRoute("/campus/people/$id")({ component: PersonPage });
 
@@ -64,15 +65,19 @@ function PersonPage() {
           type="button"
           className={primaryBtn}
           onClick={() => {
-            const result = like(person.id);
-            toast(
-              result.limited
-                ? "Daily introductions are used up."
-                : result.match
-                  ? "You can message each other."
-                  : "Interest saved. Messaging opens if they say yes too.",
-            );
-            if (result.match) navigate({ to: "/campus/messages", search: { with: person.id } });
+            void (async () => {
+              const result = await like(person.id);
+              toast(
+                result.error
+                  ? result.error
+                  : result.limited
+                    ? "Daily introductions are used up."
+                    : result.match
+                      ? "You can message each other."
+                      : "Interest saved. Messaging opens if they say yes too.",
+              );
+              if (result.match) navigate({ to: "/campus/messages", search: { with: person.id } });
+            })();
           }}
         >
           Connect
@@ -106,7 +111,9 @@ function PersonPage() {
           <Dialog.Content className="fixed top-1/2 left-1/2 z-40 grid max-h-[min(100%-2rem,40rem)] w-[min(100%-2rem,28rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-card border border-field bg-surface p-6 text-ink">
             <Dialog.Title className="font-display text-2xl">Report {person.name}</Dialog.Title>
             <Dialog.Description className="text-sm text-muted">
-              Reports stay on this device until the trust desk is connected. A report also blocks the profile and keeps a copy of the chat on Safety.
+              {roomOn()
+                ? "A report is stored with a copy of the chat, and this profile is blocked."
+                : "Reports stay on this device until the trust desk is connected. A report also blocks the profile and keeps a copy of the chat on Safety."}
             </Dialog.Description>
             <label className="grid gap-2 text-sm font-semibold" htmlFor="report-reason">
               Reason

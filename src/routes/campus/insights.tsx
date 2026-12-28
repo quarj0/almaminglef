@@ -10,17 +10,24 @@ function Insights() {
   const likes = useAlma((state) => state.likes);
   const reports = useAlma((state) => state.reports);
   const admirers = useAlma((state) => state.admirers);
+  const admirerCount = useAlma((state) => state.admirerCount);
   const plus = useAlma((state) => hasPlus(state.accounts.find((item) => item.personId === state.sessionId)));
   const premium = useAlma((state) => hasPremium(state.accounts.find((item) => item.personId === state.sessionId)));
   const savedBy = useAlma((state) => state.savedBy);
+  const savedCount = useAlma((state) => state.savedCount);
   const supers = useAlma((state) => state.supers);
+  const superCount = useAlma((state) => state.superCount);
   const footprints = useAlma((state) => state.footprints);
-  const rows = views
-    .map((view) => ({ ...view, person: people.find((person) => person.id === view.personId) }))
-    .filter((row) => row.person);
+  const rows = views.map((view) => ({
+    ...view,
+    person: view.personId ? people.find((person) => person.id === view.personId) : undefined,
+  }));
   const waiting = admirers
     .map((id) => people.find((person) => person.id === id))
     .filter((person) => person && !likes.includes(person.id));
+  const waitingTotal = admirers.length > 0 ? waiting.length : admirerCount;
+  const savedTotal = savedBy.length > 0 ? savedBy.length : savedCount;
+  const superTotal = supers.length > 0 ? supers.length : superCount;
   return (
     <div>
       <PageTitle
@@ -31,7 +38,7 @@ function Insights() {
       <dl className="mb-6 grid gap-3 sm:grid-cols-3">
         {[
           ["Views", String(views.length)],
-          ["Interested in you", String(waiting.length)],
+          ["Interested in you", String(waitingTotal)],
           ["You connected", String(likes.length)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-card border border-line bg-surface p-4">
@@ -45,10 +52,10 @@ function Insights() {
         <h2 id="waiting" className="text-2xl">
           Interested in you
         </h2>
-        {waiting.length === 0 ? <p className="mt-2 text-muted">No one is waiting right now.</p> : null}
-        {!plus && waiting.length > 0 ? (
+        {waitingTotal === 0 ? <p className="mt-2 text-muted">No one is waiting right now.</p> : null}
+        {!plus && waitingTotal > 0 ? (
           <div className="mt-3 rounded-card border border-clay bg-surface p-5">
-            <p className="font-semibold">{waiting.length} students want to connect.</p>
+            <p className="font-semibold">{waitingTotal} students want to connect.</p>
             <p className="mt-2 text-muted">Their names stay hidden until Alma Plus. Connecting from Discover still works if you find them yourself.</p>
             <Link to="/campus/plus" className={`${primaryBtn} mt-4`}>
               See who · GHS 29
@@ -77,10 +84,10 @@ function Insights() {
         <h2 id="saved-you" className="text-2xl">
           Saved you
         </h2>
-        {savedBy.length === 0 ? <p className="mt-2 text-muted">No one has saved you yet.</p> : null}
-        {!premium && savedBy.length > 0 ? (
+        {savedTotal === 0 ? <p className="mt-2 text-muted">No one has saved you yet.</p> : null}
+        {!premium && savedTotal > 0 ? (
           <div className="mt-3 rounded-card border border-clay bg-surface p-5">
-            <p className="font-semibold">{savedBy.length} students saved your profile.</p>
+            <p className="font-semibold">{savedTotal} students saved your profile.</p>
             <p className="mt-2 text-muted">Names are on Alma Premium. Plus still shows who is interested and who looked.</p>
             <Link to="/campus/plus" className={`${primaryBtn} mt-4`}>
               See who saved you · GHS 59
@@ -111,9 +118,9 @@ function Insights() {
         <h2 id="stronger" className="text-2xl">
           Priority introductions
         </h2>
-        {!plus && supers.length > 0 ? (
-          <p className="mt-2 text-muted">{supers.length} priority {supers.length === 1 ? "introduction is" : "introductions are"} waiting. Names are on Alma Plus.</p>
-        ) : supers.length === 0 ? (
+        {!plus && superTotal > 0 ? (
+          <p className="mt-2 text-muted">{superTotal} priority {superTotal === 1 ? "introduction is" : "introductions are"} waiting. Names are on Alma Plus.</p>
+        ) : superTotal === 0 ? (
           <p className="mt-2 text-muted">No priority introduction yet.</p>
         ) : (
           <ul className="mt-3 grid gap-3">
@@ -157,16 +164,16 @@ function Insights() {
         <ul className="mt-3 grid gap-3">
           {rows.length === 0 ? <li className="text-muted">No one has opened your profile yet.</li> : null}
           {rows.map((row) => (
-            <li key={row.personId} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center">
-              {plus ? <Portrait person={row.person!} className="size-12 rounded-full" /> : <span className="grid size-12 place-items-center rounded-full bg-ink text-sm font-semibold text-paper" aria-hidden>?</span>}
+            <li key={`${row.personId}-${row.at}`} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center">
+              {plus && row.person ? <Portrait person={row.person} className="size-12 rounded-full" /> : <span className="grid size-12 place-items-center rounded-full bg-ink text-sm font-semibold text-paper" aria-hidden>?</span>}
               <div className="flex-1">
-                <p className="font-semibold">{plus ? row.person!.name : "A student on campus"}</p>
+                <p className="font-semibold">{plus && row.person ? row.person.name : "A student on campus"}</p>
                 <p className="text-sm text-muted">
                   Viewed {new Date(row.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                   {plus ? "" : " · name hidden"}
                 </p>
               </div>
-              {plus ? (
+              {plus && row.person ? (
                 <Link to="/campus/people/$id" params={{ id: row.personId }} className={quietBtn}>
                   Open
                 </Link>

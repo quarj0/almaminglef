@@ -1,8 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { campusPlans, circles as circleCatalog, emailNotices, pushNotices } from "./catalog";
+import { clearTokens, hasRoomToken, roomFetch, roomOn, saveTokens } from "./room";
 import { roster } from "./roster";
 import type { Account, AlmaState, Gender, HostedPlan, Intent, Message, Person, SeatHold, StartedCircle } from "./types";
+
+type Maybe<T> = T | Promise<T>;
+
+let refreshLive: () => Promise<boolean> = async () => false;
 
 const blankNotices = (items: readonly { key: string }[], on: boolean) =>
   Object.fromEntries(items.map((item) => [item.key, on]));
@@ -17,6 +22,21 @@ export function ageFromDob(dob: string, now = new Date()) {
 }
 
 const people = roster;
+
+async function startCheckout(plan: "plus" | "premium", phone: string) {
+  const digits = phone.replace(/\s+/g, "");
+  if (!/^0\d{9}$/.test(digits)) return { ok: false as const, error: "Use a 10-digit mobile money number, starting with 0." };
+  const result = await roomFetch("/checkout/", { body: { plan, phone: digits } });
+  if (!result.ok) return { ok: false as const, error: result.error || "Paystack did not start." };
+  if (typeof result.authorization_url === "string") window.location.assign(result.authorization_url);
+  return { ok: true as const };
+}
+
+async function liveResult(path: string, body?: unknown) {
+  const result = await roomFetch(path, { method: "POST", body: body ?? {} });
+  if (result.ok) await refreshLive();
+  return result.ok ? { ok: true as const } : { ok: false as const, error: result.error || "That did not save." };
+}
 
 const seedMessages: Message[] = [
   {
@@ -120,44 +140,44 @@ export type AlmaStore = AlmaState & {
   setHydrated: (value: boolean) => void;
   me: () => Person | undefined;
   account: () => Account | undefined;
-  register: (input: RegisterInput) => { ok: true; code: string } | { ok: false; error: string };
-  completeOnboard: (input: OnboardInput) => { ok: true } | { ok: false; error: string };
+  register: (input: RegisterInput) => Maybe<{ ok: true; code: string } | { ok: false; error: string }>;
+  completeOnboard: (input: OnboardInput) => Maybe<{ ok: true } | { ok: false; error: string }>;
   verify: (email: string, otp: string) => { ok: true } | { ok: false; error: string };
-  signIn: (username: string, password: string) => { ok: true } | { ok: false; error: string };
+  signIn: (username: string, password: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
   preview: () => void;
   signOut: () => void;
-  requestReset: (email: string) => { ok: true; code: string } | { ok: false; error: string };
-  completeReset: (email: string, otp: string, password: string) => { ok: true } | { ok: false; error: string };
+  requestReset: (email: string) => Maybe<{ ok: true; code: string } | { ok: false; error: string }>;
+  completeReset: (email: string, otp: string, password: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
   updateMe: (patch: Partial<Person>) => void;
-  changePassword: (current: string, next: string) => { ok: true } | { ok: false; error: string };
+  changePassword: (current: string, next: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
   setSound: (value: boolean) => void;
   setNotice: (channel: "email" | "push", key: string, value: boolean) => void;
-  subscribePlus: (phone: string) => { ok: true } | { ok: false; error: string };
-  subscribePremium: (phone: string) => { ok: true } | { ok: false; error: string };
-  cancelPlus: () => void;
-  rewind: () => { ok: true } | { ok: false; error: string };
-  boost: () => { ok: true } | { ok: false; error: string };
-  toggleGoing: (planId: string) => { ok: true; heldUntil?: string } | { ok: false; error: string };
-  markPerson: (planId: string, personId: string) => { ok: true; mutual: boolean } | { ok: false; error: string };
-  hostPlan: (input: HostInput) => { ok: true } | { ok: false; error: string };
-  toggleCircle: (circleId: string) => { ok: true } | { ok: false; error: string };
-  startCircle: (title: string, detail: string, subject: string) => { ok: true } | { ok: false; error: string };
-  sendSuper: (personId: string) => { ok: true; match: boolean } | { ok: false; error: string };
-  like: (personId: string) => { match: boolean; limited: boolean };
-  pass: (personId: string) => { limited: boolean };
+  subscribePlus: (phone: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
+  subscribePremium: (phone: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
+  cancelPlus: () => Maybe<{ ok: true } | { ok: false; error: string }>;
+  rewind: () => Maybe<{ ok: true } | { ok: false; error: string }>;
+  boost: () => Maybe<{ ok: true } | { ok: false; error: string }>;
+  toggleGoing: (planId: string) => Maybe<{ ok: true; heldUntil?: string } | { ok: false; error: string }>;
+  markPerson: (planId: string, personId: string) => Maybe<{ ok: true; mutual: boolean } | { ok: false; error: string }>;
+  hostPlan: (input: HostInput) => Maybe<{ ok: true } | { ok: false; error: string }>;
+  toggleCircle: (circleId: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
+  startCircle: (title: string, detail: string, subject: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
+  sendSuper: (personId: string) => Maybe<{ ok: true; match: boolean } | { ok: false; error: string }>;
+  like: (personId: string) => Maybe<{ match: boolean; limited: boolean; error?: string }>;
+  pass: (personId: string) => Maybe<{ limited: boolean; error?: string }>;
   toggleSaved: (personId: string) => void;
   recordView: (personId: string) => void;
   noteVisit: (personId: string) => void;
-  send: (personId: string, body: string) => { ok: true } | { ok: false; error: string };
+  send: (personId: string, body: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
   sendMedia: (
     personId: string,
     input: { kind: "image" | "audio"; media: string; body?: string; durationMs?: number },
-  ) => { ok: true } | { ok: false; error: string };
+  ) => Maybe<{ ok: true } | { ok: false; error: string }>;
   toggleMute: (personId: string) => void;
   toggleArchive: (personId: string) => void;
   block: (personId: string) => void;
   report: (personId: string, reason: string, note: string) => void;
-  removeAccount: (username: string) => { ok: true } | { ok: false; error: string };
+  removeAccount: (username: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
   canTalk: (personId: string) => boolean;
   deck: () => Person[];
   thread: (personId: string) => Message[];
@@ -212,6 +232,7 @@ const initial = (): AlmaState => ({
   marks: [{ planId: "shore-after", fromId: "efua", toId: "ama" }],
   hosted: [],
   circles: [],
+  mutuals: [],
   started: [
     {
       id: "lab-night",
@@ -234,6 +255,9 @@ const initial = (): AlmaState => ({
   ],
   savedBy: ["nana", "adwoa"],
   supers: ["kwesi"],
+  admirerCount: 3,
+  savedCount: 2,
+  superCount: 1,
   superDay: "",
   passStack: [],
   rewindsDay: "",
@@ -256,6 +280,17 @@ export const useAlma = create<AlmaStore>()(
         return accounts.find((item) => item.personId === sessionId);
       },
       register: (input) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/join/", { body: input });
+            if (!result.ok || typeof result.access !== "string" || typeof result.refresh !== "string") {
+              return { ok: false as const, error: result.error || "Could not join." };
+            }
+            saveTokens(result.access, result.refresh);
+            await refreshLive();
+            return { ok: true as const, code: "" };
+          })();
+        }
         const username = input.username.trim().toLowerCase();
         const email = input.email.trim().toLowerCase();
         const name = input.name.trim();
@@ -315,6 +350,14 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true, code: pendingCode };
       },
       completeOnboard: (input) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/me/", { method: "PATCH", body: input });
+            if (!result.ok) return { ok: false as const, error: result.error || "Could not save your campus." };
+            await refreshLive();
+            return { ok: true as const };
+          })();
+        }
         const account = get().account();
         const me = get().me();
         if (!account || !me) return { ok: false, error: "Sign in again to finish setting up." };
@@ -359,6 +402,17 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       signIn: (username, password) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/login/", { body: { username, password } });
+            if (!result.ok || typeof result.access !== "string" || typeof result.refresh !== "string") {
+              return { ok: false as const, error: result.error || "Those details do not match." };
+            }
+            saveTokens(result.access, result.refresh);
+            await refreshLive();
+            return { ok: true as const };
+          })();
+        }
         const account = get().accounts.find((item) => item.username === username.trim().toLowerCase());
         if (!account || account.password !== password) {
           return { ok: false, error: "Those details do not match an account on this device." };
@@ -370,8 +424,18 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       preview: () => set({ sessionId: "ama" }),
-      signOut: () => set({ sessionId: null }),
+      signOut: () => {
+        if (roomOn()) clearTokens();
+        set({ sessionId: null });
+      },
       requestReset: (email) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/password/reset/", { body: { email } });
+            if (!result.ok) return { ok: false as const, error: result.error || "Could not start a reset." };
+            return { ok: true as const, code: typeof result.code === "string" ? result.code : "" };
+          })();
+        }
         const target = email.trim().toLowerCase();
         const account = get().accounts.find((item) => item.email === target);
         if (!account) return { ok: false, error: "No account uses that email on this device." };
@@ -382,6 +446,13 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true, code: resetCode };
       },
       completeReset: (email, otp, password) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/password/reset/confirm/", { body: { email, code: otp, password } });
+            if (!result.ok) return { ok: false as const, error: result.error || "That code is not valid." };
+            return { ok: true as const };
+          })();
+        }
         if (password.length < 8) return { ok: false, error: "Use at least 8 characters." };
         const target = email.trim().toLowerCase();
         const account = get().accounts.find((item) => item.email === target);
@@ -398,11 +469,19 @@ export const useAlma = create<AlmaStore>()(
       updateMe: (patch) => {
         const sessionId = get().sessionId;
         if (!sessionId) return;
+        if (roomOn()) void roomFetch("/me/", { method: "PATCH", body: patch }).then(() => refreshLive());
         set({
           people: get().people.map((person) => (person.id === sessionId ? { ...person, ...patch, id: person.id } : person)),
         });
       },
       changePassword: (current, next) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/me/password/", { body: { current, password: next } });
+            if (!result.ok) return { ok: false as const, error: result.error || "Could not change the password." };
+            return { ok: true as const };
+          })();
+        }
         const account = get().account();
         if (!account) return { ok: false, error: "Sign in again to change your password." };
         if (account.password !== current) return { ok: false, error: "Current password is not right." };
@@ -419,6 +498,7 @@ export const useAlma = create<AlmaStore>()(
         set({
           accounts: get().accounts.map((item) => (item.personId === id ? { ...item, sound: value } : item)),
         });
+        if (roomOn()) void roomFetch("/me/", { method: "PATCH", body: { sound: value } });
       },
       setNotice: (channel, key, value) => {
         const session = get().sessionId;
@@ -429,8 +509,14 @@ export const useAlma = create<AlmaStore>()(
             return { ...item, pushNotices: { ...item.pushNotices, [key]: value } };
           }),
         });
+        if (!roomOn()) return;
+        const account = get().account();
+        if (!account) return;
+        const body = channel === "email" ? { emailNotices: account.emailNotices } : { pushNotices: account.pushNotices };
+        void roomFetch("/me/", { method: "PATCH", body });
       },
       subscribePlus: (phone) => {
+        if (roomOn()) return startCheckout("plus", phone);
         const account = get().account();
         if (!account) return { ok: false, error: "Sign in again before starting a plan." };
         const digits = phone.replace(/\s+/g, "");
@@ -442,6 +528,7 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       subscribePremium: (phone) => {
+        if (roomOn()) return startCheckout("premium", phone);
         const account = get().account();
         if (!account) return { ok: false, error: "Sign in again before starting a plan." };
         const digits = phone.replace(/\s+/g, "");
@@ -455,16 +542,26 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       cancelPlus: () => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/billing/cancel/", { method: "POST", body: {} });
+            if (!result.ok) return { ok: false as const, error: result.error || "Could not end the plan." };
+            await refreshLive();
+            return { ok: true as const };
+          })();
+        }
         const account = get().account();
-        if (!account) return;
+        if (!account) return { ok: false as const, error: "Sign in again to change a plan." };
         set({
           accounts: get().accounts.map((item) =>
             item.personId === account.personId ? { ...item, plus: false, premium: false } : item,
           ),
           boostedDay: "",
         });
+        return { ok: true as const };
       },
       rewind: () => {
+        if (roomOn()) return liveResult("/rewind/");
         const account = get().account();
         if (!account?.plus) return { ok: false, error: "Rewind is part of Alma Plus." };
         const day = todayKey();
@@ -486,12 +583,21 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       boost: () => {
+        if (roomOn()) return liveResult("/boost/");
         if (!get().account()?.plus) return { ok: false, error: "An evening boost is part of Alma Plus." };
         if (get().boostedDay === todayKey()) return { ok: false, error: "You are already first in line until midnight." };
         set({ boostedDay: todayKey() });
         return { ok: true };
       },
       toggleGoing: (planId) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch(`/plans/${planId}/going/`, { method: "POST", body: {} });
+            if (!result.ok) return { ok: false as const, error: result.error || "That did not save." };
+            await refreshLive();
+            return { ok: true as const, heldUntil: typeof result.heldUntil === "string" ? result.heldUntil : undefined };
+          })();
+        }
         const me = get().sessionId;
         if (!me) return { ok: false, error: "Sign in again to join a plan." };
         const catalog = campusPlans.find((plan) => plan.id === planId);
@@ -528,6 +634,13 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true, heldUntil: holdSeat ? until : undefined };
       },
       markPerson: (planId, personId) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch(`/plans/${planId}/mark/`, { body: { personId } });
+            if (result.ok) await refreshLive();
+            return result.ok ? { ok: true as const, mutual: Boolean(result.mutual) } : { ok: false as const, error: result.error || "Could not mark them." };
+          })();
+        }
         const me = get().sessionId;
         const plan = campusPlans.find((item) => item.id === planId);
         if (!me || !plan || plan.phase !== "after") return { ok: false, error: "That window has closed." };
@@ -554,6 +667,7 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true, mutual };
       },
       hostPlan: (input) => {
+        if (roomOn()) return liveResult("/plans/", input);
         const account = get().account();
         const me = get().me();
         if (!account || !me) return { ok: false, error: "Sign in again to host a plan." };
@@ -599,6 +713,7 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       toggleCircle: (circleId) => {
+        if (roomOn()) return liveResult(`/circles/${circleId}/join/`);
         if (!get().sessionId) return { ok: false, error: "Sign in again to join a circle." };
         if (!circleCatalog.some((circle) => circle.id === circleId) && !get().started.some((circle) => circle.id === circleId)) {
           return { ok: false, error: "That circle is not listed." };
@@ -609,6 +724,7 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       startCircle: (title, detail, subject) => {
+        if (roomOn()) return liveResult("/circles/", { title, detail, subject });
         const account = get().account();
         const me = get().me();
         if (!account || !me) return { ok: false, error: "Sign in again to start a circle." };
@@ -636,6 +752,13 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       sendSuper: (personId) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch(`/people/${personId}/choice/`, { body: { decision: "super" } });
+            if (result.ok) await refreshLive();
+            return result.ok ? { ok: true as const, match: Boolean(result.match) } : { ok: false as const, error: result.error || "Could not send that." };
+          })();
+        }
         const account = get().account();
         if (!account?.premium) return { ok: false, error: "A priority introduction is part of Alma Premium." };
         if (personId === get().sessionId) return { ok: false, error: "Pick someone else." };
@@ -664,6 +787,20 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true, match: mutual };
       },
       like: (personId) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch(`/people/${personId}/choice/`, { body: { decision: "like" } });
+            if (result.ok) await refreshLive();
+            if (!result.ok) {
+              return {
+                match: false,
+                limited: Boolean(result.limited),
+                error: result.limited ? undefined : result.error || "Could not save that.",
+              };
+            }
+            return { match: Boolean(result.match), limited: false };
+          })();
+        }
         const day = todayKey();
         const cap = dailyCap(get().account());
         if (get().swipeDay !== day) set({ swipeDay: day, swipeBudget: cap });
@@ -694,6 +831,14 @@ export const useAlma = create<AlmaStore>()(
         return { match: mutual, limited: false };
       },
       pass: (personId) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch(`/people/${personId}/choice/`, { body: { decision: "pass" } });
+            if (result.ok) await refreshLive();
+            if (!result.ok) return { limited: Boolean(result.limited), error: result.limited ? undefined : result.error || "Could not save that." };
+            return { limited: false };
+          })();
+        }
         const day = todayKey();
         const cap = dailyCap(get().account());
         if (get().swipeDay !== day) set({ swipeDay: day, swipeBudget: cap });
@@ -708,6 +853,7 @@ export const useAlma = create<AlmaStore>()(
         return { limited: false };
       },
       toggleSaved: (personId) => {
+        if (roomOn()) void roomFetch(`/people/${personId}/save/`).then(() => refreshLive());
         const saved = get().saved.includes(personId)
           ? get().saved.filter((item) => item !== personId)
           : [...get().saved, personId];
@@ -721,11 +867,16 @@ export const useAlma = create<AlmaStore>()(
       },
       noteVisit: (personId) => {
         if (!get().sessionId || personId === get().sessionId) return;
+        if (roomOn()) {
+          void roomFetch(`/people/${personId}/visit/`).then(() => refreshLive());
+          return;
+        }
         if (get().account()?.premium) return;
         if (get().footprints.some((visit) => visit.personId === personId)) return;
         set({ footprints: [{ personId, at: new Date().toISOString() }, ...get().footprints] });
       },
       send: (personId, body) => {
+        if (roomOn()) return liveResult("/messages/", { personId, body });
         const fromId = get().sessionId;
         const text = body.trim();
         if (!fromId || !text || !get().canTalk(personId)) return { ok: false, error: "This conversation is closed." };
@@ -743,6 +894,7 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       sendMedia: (personId, input) => {
+        if (roomOn()) return liveResult("/messages/", { personId, ...input, durationMs: input.durationMs });
         const fromId = get().sessionId;
         if (!fromId || !input.media || !get().canTalk(personId)) return { ok: false, error: "This conversation is closed." };
         const pace = paceSend(get().sentAt);
@@ -768,24 +920,28 @@ export const useAlma = create<AlmaStore>()(
         return { ok: true };
       },
       toggleMute: (personId) => {
+        if (roomOn()) void roomFetch(`/people/${personId}/thread/`, { body: { action: "mute" } }).then(() => refreshLive());
         const muted = get().muted.includes(personId)
           ? get().muted.filter((item) => item !== personId)
           : [...get().muted, personId];
         set({ muted });
       },
       toggleArchive: (personId) => {
+        if (roomOn()) void roomFetch(`/people/${personId}/thread/`, { body: { action: "archive" } }).then(() => refreshLive());
         const archived = get().archived.includes(personId)
           ? get().archived.filter((item) => item !== personId)
           : [...get().archived, personId];
         set({ archived });
       },
       block: (personId) => {
+        if (roomOn()) void roomFetch(`/people/${personId}/block/`).then(() => refreshLive());
         set({
           blocked: get().blocked.includes(personId) ? get().blocked : [...get().blocked, personId],
           saved: get().saved.filter((item) => item !== personId),
         });
       },
       report: (personId, reason, note) => {
+        if (roomOn()) void roomFetch(`/people/${personId}/report/`, { body: { reason, note } }).then(() => refreshLive());
         const thread = get()
           .messages.filter((message) => message.withId === personId)
           .sort((a, b) => a.at.localeCompare(b.at))
@@ -801,6 +957,15 @@ export const useAlma = create<AlmaStore>()(
         });
       },
       removeAccount: (username) => {
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/me/delete/", { body: { username } });
+            if (!result.ok) return { ok: false as const, error: result.error || "Could not delete the account." };
+            clearTokens();
+            set({ sessionId: null });
+            return { ok: true as const };
+          })();
+        }
         const account = get().account();
         const me = get().me();
         if (!account || !me || username.trim().toLowerCase() !== me.username) {
@@ -818,6 +983,7 @@ export const useAlma = create<AlmaStore>()(
       },
       canTalk: (personId) => {
         if (!personId || get().blocked.includes(personId)) return false;
+        if (roomOn()) return get().mutuals.includes(personId) || get().messages.some((message) => message.withId === personId);
         if (get().messages.some((message) => message.withId === personId)) return true;
         return get().likes.includes(personId) && replyPartners.has(personId);
       },
@@ -847,7 +1013,7 @@ export const useAlma = create<AlmaStore>()(
     }),
     {
       name: "alma-mingle",
-      version: 11,
+      version: 13,
       migrate: (persistedState, version) => {
         const state = persistedState as AlmaState;
         if (!state?.accounts || !state.people) return state;
@@ -943,9 +1109,17 @@ export const useAlma = create<AlmaStore>()(
           state.reports = (state.reports ?? []).map((report) => ({ ...report, thread: report.thread ?? [] }));
           state.sentAt = [];
         }
+        if (version < 12) state.mutuals = state.mutuals ?? [];
+        if (version < 13) {
+          state.admirerCount = state.admirerCount ?? state.admirers?.length ?? 0;
+          state.savedCount = state.savedCount ?? state.savedBy?.length ?? 0;
+          state.superCount = state.superCount ?? state.supers?.length ?? 0;
+        }
         return state;
       },
-      partialize: (state) => ({
+      partialize: (state) => {
+        if (roomOn()) return { sessionId: state.sessionId };
+        return {
         people: state.people,
         accounts: state.accounts,
         sessionId: state.sessionId,
@@ -976,13 +1150,139 @@ export const useAlma = create<AlmaStore>()(
         rewindsDay: state.rewindsDay,
         rewindsUsed: state.rewindsUsed,
         footprints: state.footprints,
-      }),
+        mutuals: state.mutuals,
+        admirerCount: state.admirerCount,
+        savedCount: state.savedCount,
+        superCount: state.superCount,
+      };
+      },
       onRehydrateStorage: () => (state) => {
-        state?.setHydrated(true);
+        if (!roomOn()) state?.setHydrated(true);
       },
     },
   ),
 );
+
+refreshLive = async () => {
+  if (!roomOn() || !hasRoomToken()) return false;
+  const data = await roomFetch("/session/");
+  const me = data.me as {
+    id: string;
+    username: string;
+    name: string;
+    email?: string;
+    university?: string;
+    course?: string;
+    year?: string;
+    age?: number;
+    gender?: Person["gender"];
+    about?: string;
+    passions?: string[];
+    lookingFor?: Person["lookingFor"];
+    prompt?: string;
+    answer?: string;
+    photo?: string | null;
+    tone?: string;
+    onboarded?: boolean;
+    plus?: boolean;
+    premium?: boolean;
+    hostedMonth?: string;
+    hostedWeek?: string;
+    circleMonth?: string;
+    sound?: boolean;
+    emailNotices?: Record<string, boolean>;
+    pushNotices?: Record<string, boolean>;
+  };
+  if (!data.ok || !me?.id) return false;
+  const toPerson = (row: typeof me): Person => ({
+    id: row.id,
+    username: row.username,
+    name: row.name,
+    university: row.university ?? "",
+    course: row.course ?? "",
+    year: row.year ?? "",
+    age: row.age ?? 0,
+    gender: row.gender ?? "Prefer not to say",
+    about: row.about ?? "",
+    passions: row.passions ?? [],
+    lookingFor: row.lookingFor ?? "All",
+    prompt: row.prompt || "A campus corner I keep going back to",
+    answer: row.answer ?? "",
+    photo: row.photo || undefined,
+    tone: row.tone === "ink" ? "ink" : "clay",
+  });
+  const others = ((data.people as Array<typeof me>) ?? []).map(toPerson).filter((person) => person.id !== me.id);
+  useAlma.setState({
+    sessionId: me.id,
+    people: [toPerson(me), ...others],
+    accounts: [
+      {
+        personId: me.id,
+        email: me.email ?? "",
+        username: me.username,
+        password: "",
+        dob: "",
+        verified: true,
+        onboarded: Boolean(me.onboarded),
+        plus: Boolean(me.plus),
+        premium: Boolean(me.premium),
+        hostedMonth: me.hostedMonth ?? "",
+        hostedWeek: me.hostedWeek ?? "",
+        circleMonth: me.circleMonth ?? "",
+        pendingCode: "",
+        resetCode: "",
+        sound: Boolean(me.sound),
+        emailNotices: { ...blankNotices(emailNotices, true), ...(me.emailNotices ?? {}) },
+        pushNotices: { ...blankNotices(pushNotices, false), ...(me.pushNotices ?? {}) },
+      },
+    ],
+    likes: (data.likes as string[]) ?? [],
+    passes: (data.passes as string[]) ?? [],
+    mutuals: (data.mutuals as string[]) ?? [],
+    saved: (data.saved as string[]) ?? [],
+    blocked: (data.blocked as string[]) ?? [],
+    messages: (data.messages as Message[]) ?? [],
+    going: (data.going as string[]) ?? [],
+    circles: (data.circles as string[]) ?? [],
+    muted: (data.muted as string[]) ?? [],
+    archived: (data.archived as string[]) ?? [],
+    reports: (data.reports as AlmaState["reports"]) ?? [],
+    admirers: (data.admirers as string[]) ?? [],
+    admirerCount: Number(data.admirerCount ?? 0),
+    savedBy: (data.savedBy as string[]) ?? [],
+    savedCount: Number(data.savedCount ?? 0),
+    supers: (data.supers as string[]) ?? [],
+    superCount: Number(data.superCount ?? 0),
+    views: (data.views as AlmaState["views"]) ?? [],
+    footprints: (data.footprints as AlmaState["footprints"]) ?? [],
+    hosted: (data.hosted as AlmaState["hosted"]) ?? [],
+    started: (data.started as AlmaState["started"]) ?? [],
+    holds: (data.holds as AlmaState["holds"]) ?? [],
+    marks: (data.marks as AlmaState["marks"]) ?? [],
+    swipeBudget: Number(data.swipeBudget ?? 0),
+    swipeDay: typeof data.swipeDay === "string" ? data.swipeDay : todayKey(),
+    boostedDay: typeof data.boostedDay === "string" ? data.boostedDay : "",
+    superDay: typeof data.superDay === "string" ? data.superDay : "",
+    rewindsDay: typeof data.rewindsDay === "string" ? data.rewindsDay : "",
+    rewindsUsed: Number(data.rewindsUsed ?? 0),
+    lastPass: typeof data.lastPass === "string" ? data.lastPass : null,
+    passStack: (data.passStack as string[]) ?? [],
+    sentAt: [],
+  });
+  return true;
+};
+
+export async function pullRoom() {
+  return refreshLive();
+}
+
+export async function openRoom() {
+  if (roomOn()) {
+    const ok = hasRoomToken() ? await pullRoom() : false;
+    if (!ok) useAlma.setState({ sessionId: null });
+  }
+  useAlma.getState().setHydrated(true);
+}
 
 export function afterHydration(run: () => void) {
   if (useAlma.persist.hasHydrated()) {

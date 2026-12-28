@@ -26,7 +26,7 @@ function OwnProfile() {
       onSubmit={(event) => {
         event.preventDefault();
         updateMe({ about, answer, prompt, course, year, lookingFor: intent, passions: chosen });
-        toast.success("Profile saved on this device.");
+        toast.success("Profile saved.");
       }}
     >
       <PageTitle kicker="Profile" title={me.name} text="This is what other students read before they decide to connect." />

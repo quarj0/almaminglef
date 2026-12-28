@@ -58,9 +58,11 @@ function PlansPage() {
   const after = campusPlans.filter((plan) => plan.phase === "after");
 
   const join = (planId: string) => {
-    const result = toggleGoing(planId);
-    if (!result.ok) toast(result.error);
-    else if (result.heldUntil) toast("Your seat is held for an hour.");
+    void (async () => {
+      const result = await toggleGoing(planId);
+      if (!result.ok) toast(result.error);
+      else if (result.heldUntil) toast("Your seat is held for an hour.");
+    })();
   };
 
   return (
@@ -92,14 +94,16 @@ function PlansPage() {
           className="mb-6 grid gap-4 rounded-card border border-line bg-surface p-5"
           onSubmit={(event) => {
             event.preventDefault();
-            const result = hostPlan({ ...draft, spots: Number(draft.spots) });
-            if (!result.ok) {
-              setHostError(result.error);
-              return;
-            }
-            setHostError("");
-            setHosting(false);
-            toast.success("Your plan is listed. You are already going.");
+            void (async () => {
+              const result = await hostPlan({ ...draft, spots: Number(draft.spots) });
+              if (!result.ok) {
+                setHostError(result.error);
+                return;
+              }
+              setHostError("");
+              setHosting(false);
+              toast.success("Your plan is listed. You are already going.");
+            })();
           }}
         >
           <h2 className="text-2xl">{premium ? "One plan this week" : "One plan this month"}</h2>
@@ -187,9 +191,11 @@ function PlansPage() {
                         aria-pressed={mine?.toId === person!.id}
                         className={mine?.toId === person!.id ? primaryBtn : quietBtn}
                         onClick={() => {
-                          const result = markPerson(plan.id, person!.id);
-                          if (!result.ok) toast(result.error);
-                          else toast(result.mutual ? "You both marked each other." : `Marked ${person!.name.split(" ")[0]}.`);
+                          void (async () => {
+                            const result = await markPerson(plan.id, person!.id);
+                            if (!result.ok) toast(result.error);
+                            else toast(result.mutual ? "You both marked each other." : `Marked ${person!.name.split(" ")[0]}.`);
+                          })();
                         }}
                       >
                         {person!.name.split(" ")[0]}

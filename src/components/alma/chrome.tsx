@@ -17,7 +17,7 @@ import {
 import { cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { SiteFooter } from "@/components/alma/site-footer";
 import { cn } from "@/lib/cn";
-import { useAlma, needsOnboarding } from "@/lib/alma/store";
+import { useAlma, needsOnboarding, openRoom } from "@/lib/alma/store";
 import type { Person } from "@/lib/alma/types";
 
 export const fieldClass =
@@ -135,8 +135,17 @@ export function Shell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    if (useAlma.persist.hasHydrated()) useAlma.getState().setHydrated(true);
-    return useAlma.persist.onFinishHydration(() => useAlma.getState().setHydrated(true));
+    let cancel = false;
+    const start = () => {
+      if (!cancel) void openRoom();
+    };
+    if (!useAlma.persist.hasHydrated()) {
+      return useAlma.persist.onFinishHydration(start);
+    }
+    start();
+    return () => {
+      cancel = true;
+    };
   }, []);
 
   useEffect(() => {

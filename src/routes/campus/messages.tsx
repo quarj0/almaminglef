@@ -94,23 +94,25 @@ function Messages() {
 
   function sendDraft() {
     if (!person) return;
-    if (photo) {
-      const result = sendMedia(person.id, { kind: "image", media: photo, body: draft.trim() || "Photo" });
+    void (async () => {
+      if (photo) {
+        const result = await sendMedia(person.id, { kind: "image", media: photo, body: draft.trim() || "Photo" });
+        if (!result.ok) {
+          toast(result.error);
+          return;
+        }
+        setPhoto("");
+        setDraft("");
+        return;
+      }
+      if (!draft.trim()) return;
+      const result = await send(person.id, draft);
       if (!result.ok) {
         toast(result.error);
         return;
       }
-      setPhoto("");
       setDraft("");
-      return;
-    }
-    if (!draft.trim()) return;
-    const result = send(person.id, draft);
-    if (!result.ok) {
-      toast(result.error);
-      return;
-    }
-    setDraft("");
+    })();
   }
 
   async function onImage(file: File | undefined) {
@@ -150,13 +152,15 @@ function Messages() {
         const blob = new Blob(chunks.current, { type: rec.mimeType || "audio/webm" });
         const reader = new FileReader();
         reader.onload = () => {
-          const result = sendMedia(person.id, {
-            kind: "audio",
-            media: String(reader.result),
-            durationMs: elapsed.current * 1000,
-            body: "Voice note",
-          });
-          if (!result.ok) toast(result.error);
+          void (async () => {
+            const result = await sendMedia(person.id, {
+              kind: "audio",
+              media: String(reader.result),
+              durationMs: elapsed.current * 1000,
+              body: "Voice note",
+            });
+            if (!result.ok) toast(result.error);
+          })();
         };
         reader.readAsDataURL(blob);
         setRecording(false);

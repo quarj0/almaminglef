@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Field, primaryBtn, PublicFrame, quietBtn, fieldClass } from "@/components/alma/chrome";
+import { roomOn } from "@/lib/alma/room";
 import { afterHydration, needsOnboarding, useAlma } from "@/lib/alma/store";
 
 export const Route = createFileRoute("/sign-in")({ component: SignIn });
@@ -21,7 +22,7 @@ function SignIn() {
         <div>
           <h1 className="text-5xl">Pick up the conversation.</h1>
           <p className="mt-4 max-w-md text-lg text-muted">
-            Your conversations, saved people, and campus notes stay with your account. The preview keeps them on this device.
+            Your conversations, saved people, and campus notes stay with your account.
           </p>
         </div>
         <form
@@ -29,14 +30,16 @@ function SignIn() {
           onSubmit={(event) => {
             event.preventDefault();
             afterHydration(() => {
-              const result = signIn(username, password);
-              if (!result.ok) {
-                setError(result.error);
-                return;
-              }
-              toast.success("Signed in.");
-              const next = needsOnboarding(useAlma.getState().account()) ? "/onboard" : "/campus";
-              navigate({ to: next });
+              void (async () => {
+                const result = await signIn(username, password);
+                if (!result.ok) {
+                  setError(result.error);
+                  return;
+                }
+                toast.success("Signed in.");
+                const next = needsOnboarding(useAlma.getState().account()) ? "/onboard" : "/campus";
+                navigate({ to: next });
+              })();
             });
           }}
         >
@@ -65,6 +68,7 @@ function SignIn() {
           <button type="submit" className={primaryBtn}>
             Sign in
           </button>
+          {roomOn() ? null : (
           <button
             type="button"
             className={quietBtn}
@@ -77,6 +81,7 @@ function SignIn() {
           >
             Use preview account
           </button>
+          )}
           <p className="text-sm text-muted">
             New here? <Link to="/join" className="font-semibold text-ink underline">Join</Link>
             {" · "}

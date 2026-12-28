@@ -122,9 +122,13 @@ export type AlmaState = {
   marks: EventMark[];
   hosted: HostedPlan[];
   circles: string[];
+  mutuals: string[];
   started: StartedCircle[];
   savedBy: string[];
   supers: string[];
+  admirerCount: number;
+  savedCount: number;
+  superCount: number;
   superDay: string;
   passStack: string[];
   rewindsDay: string;
