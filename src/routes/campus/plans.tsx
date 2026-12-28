@@ -3,16 +3,18 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Field, fieldClass, PageTitle, Portrait, primaryBtn, quietBtn } from "@/components/alma/chrome";
 import { campusPlans, planKinds } from "@/lib/alma/catalog";
+import { roomOn } from "@/lib/alma/room";
 import { hasPlus, hasPremium, holdActive, useAlma } from "@/lib/alma/store";
-import type { HostedPlan, Person } from "@/lib/alma/types";
+import type { BoardPlan, HostedPlan, Person } from "@/lib/alma/types";
 
 export const Route = createFileRoute("/campus/plans")({ component: PlansPage });
 
-type Listed = (typeof campusPlans)[number] | (HostedPlan & { detail: string; week: "this"; phase: "open"; plusOnly: false; attendees: string[] });
+type Listed = BoardPlan | (typeof campusPlans)[number] | (HostedPlan & { detail: string; week: "this"; phase: "open"; plusOnly: false; attendees: string[] });
 
-function seatsUsed(attendees: readonly string[], going: boolean, meId?: string) {
-  if (going && meId && !attendees.includes(meId)) return attendees.length + 1;
-  return attendees.length;
+function seatsUsed(plan: { attendees: readonly string[]; count?: number }, going: boolean, meId?: string) {
+  if (typeof plan.count === "number") return plan.count;
+  if (going && meId && !plan.attendees.includes(meId)) return plan.attendees.length + 1;
+  return plan.attendees.length;
 }
 
 function PlansPage() {
@@ -29,6 +31,7 @@ function PlansPage() {
   const toggleGoing = useAlma((state) => state.toggleGoing);
   const markPerson = useAlma((state) => state.markPerson);
   const hostPlan = useAlma((state) => state.hostPlan);
+  const planBoard = useAlma((state) => state.planBoard);
   const [kind, setKind] = useState("All");
   const [mine, setMine] = useState(false);
   const [hosting, setHosting] = useState(false);
@@ -46,16 +49,17 @@ function PlansPage() {
     plusOnly: false as const,
     attendees: [],
   }));
-  const all = [...campusPlans, ...hostedListed];
+  const liveBoard = roomOn() && planBoard.length > 0;
+  const all: Listed[] = liveBoard ? planBoard : [...campusPlans, ...hostedListed];
   const open = all.filter((plan) => plan.week === "this" && !plan.plusOnly && plan.phase === "open");
   const plans = open.filter((plan) => {
     if (kind !== "All" && plan.kind !== kind) return false;
     if (mine && me && !plan.campus.includes(me.university)) return false;
     return true;
   });
-  const early = campusPlans.filter((plan) => plan.week === "next");
-  const rooms = campusPlans.filter((plan) => plan.plusOnly);
-  const after = campusPlans.filter((plan) => plan.phase === "after");
+  const early = all.filter((plan) => plan.week === "next");
+  const rooms = all.filter((plan) => plan.plusOnly);
+  const after = all.filter((plan) => plan.phase === "after");
 
   const join = (planId: string) => {
     void (async () => {
@@ -268,7 +272,7 @@ function PlanCard({
   early?: boolean;
 }) {
   const attendees = plan.attendees as readonly string[];
-  const used = seatsUsed(attendees, going, meId);
+  const used = seatsUsed(plan, going, meId);
   const guests = attendees.map((id) => people.find((person) => person.id === id)).filter((person): person is Person => Boolean(person));
   const me = people.find((person) => person.id === meId);
   const shown = going && me && !attendees.includes(meId ?? "") ? [...guests, me] : guests;

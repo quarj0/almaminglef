@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Field, fieldClass, PageTitle, Portrait, primaryBtn, quietBtn } from "@/components/alma/chrome";
 import { circles, circleSubjects } from "@/lib/alma/catalog";
+import { roomOn } from "@/lib/alma/room";
 import { hasPlus, hasPremium, useAlma } from "@/lib/alma/store";
 import type { Person } from "@/lib/alma/types";
 
@@ -13,6 +14,7 @@ type Room = {
   title: string;
   detail: string;
   members: string[];
+  count?: number;
   hostId?: string;
   campus?: string;
   subject?: string;
@@ -25,6 +27,7 @@ function GroupsPage() {
   const plus = useAlma((state) => hasPlus(state.accounts.find((item) => item.personId === state.sessionId)));
   const premium = useAlma((state) => hasPremium(state.accounts.find((item) => item.personId === state.sessionId)));
   const started = useAlma((state) => state.started);
+  const circleBoard = useAlma((state) => state.circleBoard);
   const circleMonth = useAlma((state) => state.accounts.find((item) => item.personId === state.sessionId)?.circleMonth ?? "");
   const toggleCircle = useAlma((state) => state.toggleCircle);
   const startCircle = useAlma((state) => state.startCircle);
@@ -36,21 +39,41 @@ function GroupsPage() {
   const [subject, setSubject] = useState<string>(circleSubjects[0]);
   const [startError, setStartError] = useState("");
   const month = new Date().toISOString().slice(0, 7);
-  const alma: Room[] = circles.map((circle) => ({
-    id: circle.id,
-    title: circle.title,
-    detail: circle.detail,
-    members: [...circle.members],
-  }));
-  const hosted: Room[] = started.map((circle) => ({
-    id: circle.id,
-    title: circle.title,
-    detail: circle.detail,
-    members: circle.members,
-    hostId: circle.hostId,
-    campus: circle.campus,
-    subject: circle.subject,
-  }));
+  const liveBoard = roomOn() && circleBoard.length > 0;
+  const alma: Room[] = liveBoard
+    ? circleBoard.filter((circle) => !circle.hostId).map((circle) => ({
+        id: circle.id,
+        title: circle.title,
+        detail: circle.detail,
+        members: circle.members,
+        count: circle.count,
+      }))
+    : circles.map((circle) => ({
+        id: circle.id,
+        title: circle.title,
+        detail: circle.detail,
+        members: [...circle.members],
+      }));
+  const hosted: Room[] = liveBoard
+    ? circleBoard.filter((circle) => circle.hostId).map((circle) => ({
+        id: circle.id,
+        title: circle.title,
+        detail: circle.detail,
+        members: circle.members,
+        count: circle.count,
+        hostId: circle.hostId,
+        campus: circle.campus,
+        subject: circle.subject,
+      }))
+    : started.map((circle) => ({
+        id: circle.id,
+        title: circle.title,
+        detail: circle.detail,
+        members: circle.members,
+        hostId: circle.hostId,
+        campus: circle.campus,
+        subject: circle.subject,
+      }));
   const rooms = [...(view === "Student-started" ? [] : alma), ...(view === "Alma" ? [] : hosted)].filter(
     (circle) => !mine || joined.includes(circle.id),
   );
@@ -169,7 +192,7 @@ function CircleCard({
 }) {
   const host = circle.hostId ? people.find((person) => person.id === circle.hostId) : undefined;
   const members = circle.members.map((id) => people.find((person) => person.id === id)).filter((person): person is Person => person !== undefined);
-  const count = members.length + (joined && meId && !circle.members.includes(meId) ? 1 : 0);
+  const count = typeof circle.count === "number" ? circle.count : members.length + (joined && meId && !circle.members.includes(meId) ? 1 : 0);
   const shown = joined && meId && !circle.members.includes(meId) ? [...members, people.find((person) => person.id === meId)].filter((person): person is Person => person !== undefined) : members;
   return (
     <li className="flex flex-col rounded-card border border-line bg-surface p-5">

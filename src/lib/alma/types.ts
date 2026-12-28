@@ -98,6 +98,36 @@ export type StartedCircle = {
   members: string[];
 };
 
+export type BoardPlan = {
+  id: string;
+  title: string;
+  campus: string;
+  when: string;
+  place: string;
+  lit: string;
+  kind: string;
+  spots: number;
+  detail: string;
+  week: string;
+  phase: string;
+  plusOnly: boolean;
+  attendees: string[];
+  count: number;
+  hostId?: string;
+  leave?: string;
+};
+
+export type BoardCircle = {
+  id: string;
+  title: string;
+  detail: string;
+  members: string[];
+  count: number;
+  hostId: string;
+  campus: string;
+  subject: string;
+};
+
 export type AlmaState = {
   people: Person[];
   accounts: Account[];
@@ -134,4 +164,6 @@ export type AlmaState = {
   rewindsDay: string;
   rewindsUsed: number;
   footprints: ProfileView[];
+  planBoard: BoardPlan[];
+  circleBoard: BoardCircle[];
 };

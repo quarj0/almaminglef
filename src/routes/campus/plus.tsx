@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Field, fieldClass, PageTitle, primaryBtn, quietBtn } from "@/components/alma/chrome";
 import { roomOn } from "@/lib/alma/room";
-import { hasPlus, hasPremium, useAlma } from "@/lib/alma/store";
+import { hasPlus, hasPremium, pullRoom, useAlma } from "@/lib/alma/store";
 
 export const Route = createFileRoute("/campus/plus")({ component: PlusPage });
 
@@ -41,6 +41,19 @@ function PlusPage() {
   const premium = hasPremium(account);
   const boosted = boostedDay === new Date().toISOString().slice(0, 10);
   const choice = plus && !premium ? "premium" : tier;
+
+  useEffect(() => {
+    if (!roomOn()) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.get("reference") && !params.get("trxref")) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      void pullRoom();
+      if (tries >= 4) window.clearInterval(timer);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <div className="grid gap-8">

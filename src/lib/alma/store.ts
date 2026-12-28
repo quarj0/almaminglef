@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 import { campusPlans, circles as circleCatalog, emailNotices, pushNotices } from "./catalog";
 import { clearTokens, hasRoomToken, roomFetch, roomOn, saveTokens } from "./room";
 import { roster } from "./roster";
-import type { Account, AlmaState, Gender, HostedPlan, Intent, Message, Person, SeatHold, StartedCircle } from "./types";
+import type { Account, AlmaState, BoardCircle, BoardPlan, Gender, HostedPlan, Intent, Message, Person, SeatHold, StartedCircle } from "./types";
 
 type Maybe<T> = T | Promise<T>;
 
@@ -263,6 +263,8 @@ const initial = (): AlmaState => ({
   rewindsDay: "",
   rewindsUsed: 0,
   footprints: [],
+  planBoard: [],
+  circleBoard: [],
 });
 
 export const useAlma = create<AlmaStore>()(
@@ -1267,6 +1269,8 @@ refreshLive = async () => {
     rewindsUsed: Number(data.rewindsUsed ?? 0),
     lastPass: typeof data.lastPass === "string" ? data.lastPass : null,
     passStack: (data.passStack as string[]) ?? [],
+    planBoard: (data.planBoard as BoardPlan[]) ?? [],
+    circleBoard: (data.circleBoard as BoardCircle[]) ?? [],
     sentAt: [],
   });
   return true;
