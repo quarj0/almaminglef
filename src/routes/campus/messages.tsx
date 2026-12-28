@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { fieldClass, Portrait, primaryBtn, quietBtn } from "@/components/alma/chrome";
 import { reportReasons } from "@/lib/alma/catalog";
+import { fitPhoto } from "@/lib/alma/photo";
 import { useAlma } from "@/lib/alma/store";
 
 export const Route = createFileRoute("/campus/messages")({
@@ -12,15 +13,6 @@ export const Route = createFileRoute("/campus/messages")({
   }),
   component: Messages,
 });
-
-function readFile(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("Could not read that file."));
-    reader.readAsDataURL(file);
-  });
-}
 
 function Messages() {
   const search = Route.useSearch();
@@ -121,11 +113,11 @@ function Messages() {
       toast("Choose a photo.");
       return;
     }
-    if (file.size > 2_000_000) {
-      toast("Use a photo under 2 MB.");
-      return;
+    try {
+      setPhoto(await fitPhoto(file));
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not use that photo.");
     }
-    setPhoto(await readFile(file));
   }
 
   async function toggleRecord() {

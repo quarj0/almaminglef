@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Field, fieldClass, PageTitle, Portrait, primaryBtn } from "@/components/alma/chrome";
 import { lookingFor, passions, prompts } from "@/lib/alma/catalog";
+import { fitPhoto } from "@/lib/alma/photo";
 import { useAlma } from "@/lib/alma/store";
 import type { Intent } from "@/lib/alma/types";
 
@@ -25,8 +26,11 @@ function OwnProfile() {
       className="grid max-w-2xl gap-5"
       onSubmit={(event) => {
         event.preventDefault();
-        updateMe({ about, answer, prompt, course, year, lookingFor: intent, passions: chosen });
-        toast.success("Profile saved.");
+        void (async () => {
+          const result = await updateMe({ about, answer, prompt, course, year, lookingFor: intent, passions: chosen });
+          if (!result.ok) toast.error(result.error);
+          else toast.success("Profile saved.");
+        })();
       }}
     >
       <PageTitle kicker="Profile" title={me.name} text="This is what other students read before they decide to connect." />
@@ -41,16 +45,17 @@ function OwnProfile() {
             accept="image/*"
             onChange={(event) => {
               const file = event.target.files?.[0];
+              event.target.value = "";
               if (!file) return;
-              if (file.size > 1_500_000) {
-                toast.error("Choose a photo under 1.5 MB.");
-                return;
-              }
-              const reader = new FileReader();
-              reader.onload = () => {
-                if (typeof reader.result === "string") updateMe({ photo: reader.result });
-              };
-              reader.readAsDataURL(file);
+              void (async () => {
+                try {
+                  const photo = await fitPhoto(file);
+                  const result = await updateMe({ photo });
+                  if (!result.ok) toast.error(result.error);
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Could not use that photo.");
+                }
+              })();
             }}
           />
         </label>

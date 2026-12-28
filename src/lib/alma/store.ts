@@ -150,7 +150,7 @@ export type AlmaStore = AlmaState & {
   signOut: () => void;
   requestReset: (email: string) => Maybe<{ ok: true; code: string } | { ok: false; error: string }>;
   completeReset: (email: string, otp: string, password: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
-  updateMe: (patch: Partial<Person>) => void;
+  updateMe: (patch: Partial<Person>) => Maybe<{ ok: true } | { ok: false; error: string }>;
   changePassword: (current: string, next: string) => Maybe<{ ok: true } | { ok: false; error: string }>;
   setSound: (value: boolean) => void;
   setNotice: (channel: "email" | "push", key: string, value: boolean) => void;
@@ -472,11 +472,22 @@ export const useAlma = create<AlmaStore>()(
       },
       updateMe: (patch) => {
         const sessionId = get().sessionId;
-        if (!sessionId) return;
-        if (roomOn()) void roomFetch("/me/", { method: "PATCH", body: patch }).then(() => refreshLive());
-        set({
-          people: get().people.map((person) => (person.id === sessionId ? { ...person, ...patch, id: person.id } : person)),
-        });
+        if (!sessionId) return { ok: false as const, error: "Sign in again to save your profile." };
+        const apply = () =>
+          set({
+            people: get().people.map((person) => (person.id === sessionId ? { ...person, ...patch, id: person.id } : person)),
+          });
+        if (roomOn()) {
+          return (async () => {
+            const result = await roomFetch("/me/", { method: "PATCH", body: patch });
+            if (!result.ok) return { ok: false as const, error: result.error || "Could not save your profile." };
+            apply();
+            await refreshLive();
+            return { ok: true as const };
+          })();
+        }
+        apply();
+        return { ok: true as const };
       },
       changePassword: (current, next) => {
         if (roomOn()) {
