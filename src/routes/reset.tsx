@@ -47,7 +47,7 @@ function Reset() {
         <h1 className="text-4xl">Reset password</h1>
         <p className="text-muted">
           {roomOn()
-            ? "Enter the code for that email, then choose a new password."
+            ? "If that email is registered, we send a code. It expires in 15 minutes."
             : "Preview mode shows the code here instead of sending mail."}
         </p>
         {error ? (

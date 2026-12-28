@@ -26,7 +26,9 @@ const people = roster;
 async function startCheckout(plan: "plus" | "premium", phone: string) {
   const digits = phone.replace(/\s+/g, "");
   if (!/^0\d{9}$/.test(digits)) return { ok: false as const, error: "Use a 10-digit mobile money number, starting with 0." };
-  const result = await roomFetch("/checkout/", { body: { plan, phone: digits } });
+  const result = await roomFetch("/checkout/", {
+    body: { plan, phone: digits, callbackUrl: `${window.location.origin}/campus/plus` },
+  });
   if (!result.ok) return { ok: false as const, error: result.error || "Paystack did not start." };
   if (typeof result.authorization_url === "string") window.location.assign(result.authorization_url);
   return { ok: true as const };
