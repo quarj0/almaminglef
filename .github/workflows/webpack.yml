@@ -22,8 +22,9 @@ jobs:
     - name: Build
       run: |
         npm ci
+        export PATH="$PWD/node_modules/.bin:$PATH"
         if [ -f scripts/with-app-env.mjs ]; then
           node scripts/with-app-env.mjs vite build
         else
-          npx vite build
+          vite build
         fi
