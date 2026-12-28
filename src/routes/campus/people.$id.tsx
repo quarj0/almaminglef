@@ -54,7 +54,7 @@ function PersonPage() {
         </p>
       ) : null}
       {supers.includes(person.id) && plus ? (
-        <p className="mt-4 rounded-2xl border border-clay bg-paper px-4 py-3 text-sm">They sent a stronger interest. It still needs a yes from you.</p>
+        <p className="mt-4 rounded-2xl border border-clay bg-paper px-4 py-3 text-sm">They sent a priority introduction. It still needs a yes from you.</p>
       ) : null}
       <p className="mt-4 text-sm text-muted">
         {premium ? "Quiet browse is on. This visit is not added to their views." : "This visit can show up in their views."}
@@ -106,7 +106,7 @@ function PersonPage() {
           <Dialog.Content className="fixed top-1/2 left-1/2 z-40 grid max-h-[min(100%-2rem,40rem)] w-[min(100%-2rem,28rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-card border border-field bg-surface p-6 text-ink">
             <Dialog.Title className="font-display text-2xl">Report {person.name}</Dialog.Title>
             <Dialog.Description className="text-sm text-muted">
-              Reports stay on this device until the trust desk is connected. A report also blocks the profile.
+              Reports stay on this device until the trust desk is connected. A report also blocks the profile and keeps a copy of the chat on Safety.
             </Dialog.Description>
             <label className="grid gap-2 text-sm font-semibold" htmlFor="report-reason">
               Reason
@@ -127,7 +127,7 @@ function PersonPage() {
                 onClick={() => {
                   report(person.id, reason, note);
                   setOpen(false);
-                  toast("Report saved and the profile was blocked.");
+                  toast("Report saved. A copy of the chat is on Safety, and the profile is blocked.");
                   navigate({ to: "/campus/discover" });
                 }}
               >

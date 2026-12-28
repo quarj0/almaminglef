@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
+import { SiteFooter } from "@/components/alma/site-footer";
 import { cn } from "@/lib/cn";
 import { useAlma, needsOnboarding } from "@/lib/alma/store";
 import type { Person } from "@/lib/alma/types";
@@ -156,8 +157,8 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-paper text-ink lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="hidden border-r border-line bg-surface lg:flex lg:flex-col lg:px-4 lg:py-6">
+    <div className="h-dvh overflow-hidden bg-paper text-ink lg:grid lg:grid-cols-[16rem_1fr]">
+      <aside className="hidden h-dvh overflow-y-auto border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:flex-col lg:px-4 lg:py-6">
         <Link to="/campus" className="mb-8 flex items-center gap-3 rounded-2xl px-2">
           <Mark />
           <span>
@@ -197,7 +198,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Sign out
         </button>
       </aside>
-      <div className="flex min-h-screen flex-col">
+      <div className="flex h-dvh min-h-0 flex-col">
         <header className="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 lg:hidden">
           <Link to="/campus" className="flex items-center gap-2 font-display text-lg">
             <Mark className="size-9 text-base" />
@@ -238,7 +239,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           </nav>
         ) : null}
-        <main id="main" className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-10 lg:pb-10">
+        <main id="main" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-6 pb-24 sm:px-6 lg:px-10 lg:pb-10">
           {children}
         </main>
         <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface lg:hidden">
@@ -297,12 +298,7 @@ export function PublicFrame({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main id="main">{children}</main>
-      <footer className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>For university students, 18 and older.</p>
-        <Link to="/safety" className="font-semibold text-ink underline decoration-line underline-offset-4">
-          Safety and community standards
-        </Link>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -16,7 +16,7 @@ function OwnProfile() {
   const [prompt, setPrompt] = useState(me?.prompt ?? prompts[0]);
   const [course, setCourse] = useState(me?.course ?? "");
   const [year, setYear] = useState(me?.year ?? "");
-  const [intent, setIntent] = useState<Intent>(me?.lookingFor ?? "Both");
+  const [intent, setIntent] = useState<Intent>(me?.lookingFor ?? "All");
   const [chosen, setChosen] = useState<string[]>(me?.passions ?? []);
   if (!me) return null;
 

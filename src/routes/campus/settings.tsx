@@ -1,5 +1,5 @@
 import * as Switch from "@radix-ui/react-switch";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Field, fieldClass, PageTitle, primaryBtn } from "@/components/alma/chrome";
@@ -134,6 +134,31 @@ function SettingsPage() {
           Update password
         </button>
       </form>
+      <section className="grid gap-3" aria-labelledby="legal">
+        <h2 id="legal" className="text-2xl">
+          Legal
+        </h2>
+        <ul className="grid gap-2 text-sm font-semibold">
+          <li>
+            <Link to="/support" className="underline">Support</Link>
+          </li>
+          <li>
+            <Link to="/contact" className="underline">Contact</Link>
+          </li>
+          <li>
+            <Link to="/terms" className="underline">Terms of use</Link>
+          </li>
+          <li>
+            <Link to="/privacy" className="underline">Privacy</Link>
+          </li>
+          <li>
+            <Link to="/cookies" className="underline">Cookies and storage</Link>
+          </li>
+          <li>
+            <Link to="/safety" className="underline">Community standards</Link>
+          </li>
+        </ul>
+      </section>
       <form
         className="grid gap-4 rounded-card border border-line bg-surface p-5"
         onSubmit={(event) => {

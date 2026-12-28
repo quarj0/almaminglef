@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@
 import { useEffect } from "react";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { CookieConsent } from "@/components/alma/cookie-consent";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 
@@ -14,7 +15,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Alma Mingle is a campus space for university students to meet classmates with care. 18 and older.",
+          "Alma Mingle is a campus room for university students. Friendship, study, activities, and conversations. 18 and older.",
       },
       { name: "theme-color", content: "#f4efe6" },
       { name: "color-scheme", content: "light" },
@@ -24,12 +25,6 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap",
-      },
     ],
   }),
   component: Root,
@@ -43,6 +38,11 @@ function titleFor(pathname: string) {
   if (pathname === "/verify") return "Verify email · Alma Mingle";
   if (pathname === "/reset") return "Reset password · Alma Mingle";
   if (pathname === "/safety" || pathname === "/campus/safety") return "Safety · Alma Mingle";
+  if (pathname === "/terms") return "Terms · Alma Mingle";
+  if (pathname === "/privacy") return "Privacy · Alma Mingle";
+  if (pathname === "/cookies") return "Cookies · Alma Mingle";
+  if (pathname === "/support") return "Support · Alma Mingle";
+  if (pathname === "/contact") return "Contact · Alma Mingle";
   if (pathname === "/campus" || pathname === "/campus/") return "Home · Alma Mingle";
   if (pathname.startsWith("/campus/discover")) return "Discover · Alma Mingle";
   if (pathname.startsWith("/campus/messages")) return "Messages · Alma Mingle";
@@ -79,6 +79,7 @@ function Root() {
         <AuthProvider>
           <DocumentFrame />
           <Outlet />
+          <CookieConsent />
         </AuthProvider>
         <Toaster
           position="top-center"

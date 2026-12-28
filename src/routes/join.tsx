@@ -66,7 +66,7 @@ function Join() {
         <label className="flex items-start gap-3 text-sm">
           <input className="mt-1 size-5" type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
           <span>
-            I am 18 or older and I agree to the <Link to="/safety" className="font-semibold underline">community standards</Link>. Your date of birth is confirmed when you set up your campus.
+            I am 18 or older and I agree to the <Link to="/terms" className="font-semibold underline">terms</Link>, the <Link to="/privacy" className="font-semibold underline">privacy notice</Link>, and the <Link to="/safety" className="font-semibold underline">community standards</Link>. Your date of birth is confirmed when you set up your campus.
           </span>
         </label>
         <button type="submit" className={primaryBtn}>

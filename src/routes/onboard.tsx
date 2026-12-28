@@ -58,7 +58,7 @@ function Onboard() {
             return;
           }
           if (!intent) {
-            setError("Say whether you are here for friendship, dating, or both.");
+            setError("Say what you are here for.");
             return;
           }
           const result = completeOnboard({ university, course, year, dob, gender, lookingFor: intent });

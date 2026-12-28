@@ -39,9 +39,8 @@ function Discover() {
   const people = deck.filter((person) => {
     if (school !== "Any campus" && person.university !== school) return false;
     if (passion !== "Any interest" && !person.passions.includes(passion)) return false;
-    if (intent === "Friendship" && person.lookingFor === "Dating") return false;
-    if (intent === "Dating" && person.lookingFor === "Friendship") return false;
-    if (intent === "Both" && person.lookingFor !== "Both") return false;
+    if (intent !== "Anyone" && intent !== person.lookingFor && person.lookingFor !== "All" && intent !== "All") return false;
+    if (intent === "All" && person.lookingFor !== "All") return false;
     if (onlyInterested && plus && !admirers.includes(person.id)) return false;
     const needle = query.trim().toLowerCase();
     if (needle && !`${person.name} ${person.course}`.toLowerCase().includes(needle)) return false;
@@ -57,7 +56,7 @@ function Discover() {
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") event.preventDefault();
       if (event.key === "ArrowLeft") {
         const result = pass(person.id);
-        toast(result.limited ? "Daily introductions are used up." : `Passed on ${person.name}.`);
+        toast(result.limited ? "Daily introductions are used up." : `Not now for ${person.name}.`);
       }
       if (event.key === "ArrowRight") {
         const result = like(person.id);
@@ -185,10 +184,10 @@ function Discover() {
                 className={quietBtn}
                 onClick={() => {
                   const result = pass(person.id);
-                  toast(result.limited ? "Daily introductions are used up." : `Passed on ${person.name}.`);
+                  toast(result.limited ? "Daily introductions are used up." : `Not now for ${person.name}.`);
                 }}
               >
-                Pass
+                Not now
               </button>
               <Link to="/campus/people/$id" params={{ id: person.id }} className={quietBtn}>
                 Open profile
@@ -214,12 +213,12 @@ function Discover() {
                       result.ok
                         ? result.match
                           ? `You and ${person.name.split(" ")[0]} can talk.`
-                          : `${person.name.split(" ")[0]} will see a stronger interest.`
+                          : `${person.name.split(" ")[0]} will see a priority introduction.`
                         : result.error,
                     );
                   }}
                 >
-                  {superDay === new Date().toISOString().slice(0, 10) ? "Stronger interest used" : "Stronger interest"}
+                  {superDay === new Date().toISOString().slice(0, 10) ? "Priority introduction used" : "Priority introduction"}
                 </button>
               ) : null}
             </div>

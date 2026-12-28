@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { campusPlans, circles as circleCatalog, emailNotices, pushNotices } from "./catalog";
+import { roster } from "./roster";
 import type { Account, AlmaState, Gender, HostedPlan, Intent, Message, Person, SeatHold, StartedCircle } from "./types";
 
 const blankNotices = (items: readonly { key: string }[], on: boolean) =>
@@ -15,169 +16,7 @@ export function ageFromDob(dob: string, now = new Date()) {
   return age;
 }
 
-const people: Person[] = [
-  {
-    id: "ama",
-    username: "ama",
-    name: "Ama Boateng",
-    university: "Kwame Nkrumah University of Science and Technology",
-    course: "Communication Design",
-    year: "Year 3",
-    age: 22,
-    gender: "Woman",
-    about:
-      "I design student posters by day and cook jollof experiments at night. Looking for people who will walk the campus with me after studio.",
-    passions: ["Design", "Cooking", "Film"],
-    lookingFor: "Both",
-    prompt: "A campus corner I keep going back to",
-    answer: "The quiet benches behind the college of art, just after the rain.",
-    tone: "clay",
-  },
-  {
-    id: "kojo",
-    username: "kojo",
-    name: "Kojo Mensah",
-    university: "University of Ghana",
-    course: "Economics",
-    year: "Year 4",
-    age: 23,
-    gender: "Man",
-    about: "Legon markets, late reading rooms, and a stubborn belief that good questions beat clever answers.",
-    passions: ["Debate", "Literature", "Football"],
-    lookingFor: "Friendship",
-    prompt: "The class that changed how I think",
-    answer: "Development economics. It made Accra look different on the trotro home.",
-    tone: "ink",
-  },
-  {
-    id: "efua",
-    username: "efua",
-    name: "Efua Sarpong",
-    university: "University of Cape Coast",
-    course: "Marine Science",
-    year: "Year 2",
-    age: 21,
-    gender: "Woman",
-    about: "Tide charts, choir practice, and long walks when the Atlantic is loud.",
-    passions: ["Choir", "Climate", "Hiking"],
-    lookingFor: "Dating",
-    prompt: "A weekend plan that is actually realistic",
-    answer: "Saturday market, Sunday shore, and one chapter of a novel I will actually finish.",
-    tone: "clay",
-  },
-  {
-    id: "yaw",
-    username: "yaw",
-    name: "Yaw Owusu",
-    university: "Ashesi University",
-    course: "Computer Science",
-    year: "Year 3",
-    age: 22,
-    gender: "Man",
-    about: "I build small tools for student clubs and disappear into photography on Fridays.",
-    passions: ["Code", "Photography", "Startups"],
-    lookingFor: "Both",
-    prompt: "Something I am learning outside my course",
-    answer: "How to light a portrait without making someone feel examined.",
-    tone: "ink",
-  },
-  {
-    id: "abena",
-    username: "abena",
-    name: "Abena Darko",
-    university: "University of Professional Studies, Accra",
-    course: "Accounting",
-    year: "Year 4",
-    age: 24,
-    gender: "Woman",
-    about: "Spreadsheets in the morning, highlife at night. I like people who say what they mean.",
-    passions: ["Music", "Volunteering", "Cooking"],
-    lookingFor: "Dating",
-    prompt: "A campus corner I keep going back to",
-    answer: "The library steps when the light goes gold.",
-    tone: "clay",
-  },
-  {
-    id: "nana",
-    username: "nana",
-    name: "Nana Adjei",
-    university: "Kwame Nkrumah University of Science and Technology",
-    course: "Pharmacy",
-    year: "Year 5",
-    age: 23,
-    gender: "Man",
-    about: "Clinical rounds, chapel, and a football team that loses with style.",
-    passions: ["Medicine", "Football", "Choir"],
-    lookingFor: "Friendship",
-    prompt: "The class that changed how I think",
-    answer: "Ethics. It is easier to memorize a dose than to sit with a hard choice.",
-    tone: "ink",
-  },
-  {
-    id: "akosua",
-    username: "akosua",
-    name: "Akosua Frimpong",
-    university: "University of Education, Winneba",
-    course: "Music",
-    year: "Year 2",
-    age: 21,
-    gender: "Woman",
-    about: "I teach songs to children on Saturdays and write my own on Sundays.",
-    passions: ["Music", "Volunteering", "Literature"],
-    lookingFor: "Both",
-    prompt: "Something I am learning outside my course",
-    answer: "How to listen without planning my reply.",
-    tone: "clay",
-  },
-  {
-    id: "kwesi",
-    username: "kwesi",
-    name: "Kwesi Annan",
-    university: "Ghana Institute of Management and Public Administration",
-    course: "Public Administration",
-    year: "Masters",
-    age: 25,
-    gender: "Man",
-    about: "Policy papers, long breakfasts, and a soft spot for campus radio.",
-    passions: ["Debate", "Climate", "Film"],
-    lookingFor: "Friendship",
-    prompt: "A weekend plan that is actually realistic",
-    answer: "One museum, one meal I did not cook, and no laptop after 6.",
-    tone: "ink",
-  },
-  {
-    id: "adwoa",
-    username: "adwoa",
-    name: "Adwoa Nyarko",
-    university: "Central University",
-    course: "Nursing",
-    year: "Year 3",
-    age: 22,
-    gender: "Woman",
-    about: "Night shifts taught me to value quiet company. I read poetry on the bus.",
-    passions: ["Medicine", "Literature", "Hiking"],
-    lookingFor: "Dating",
-    prompt: "A campus corner I keep going back to",
-    answer: "The clinic garden, even when the benches are wet.",
-    tone: "clay",
-  },
-  {
-    id: "kofi",
-    username: "kofi",
-    name: "Kofi Baah",
-    university: "Kumasi Technical University",
-    course: "Mechanical Engineering",
-    year: "Year 3",
-    age: 23,
-    gender: "Man",
-    about: "Workshops, waakye, and fixing things that other people have given up on.",
-    passions: ["Startups", "Football", "Cooking"],
-    lookingFor: "Both",
-    prompt: "Something I am learning outside my course",
-    answer: "How to explain a machine without talking down to anyone.",
-    tone: "ink",
-  },
-];
+const people = roster;
 
 const seedMessages: Message[] = [
   {
@@ -225,6 +64,13 @@ function code() {
 
 function id() {
   return crypto.randomUUID();
+}
+
+function paceSend(sentAt: number[]) {
+  const now = Date.now();
+  const recent = sentAt.filter((at) => now - at < 60_000);
+  if (recent.length >= 8) return { ok: false as const, error: "Slow down. Wait a minute before sending more." };
+  return { ok: true as const, recent };
 }
 
 type RegisterInput = {
@@ -302,7 +148,13 @@ export type AlmaStore = AlmaState & {
   toggleSaved: (personId: string) => void;
   recordView: (personId: string) => void;
   noteVisit: (personId: string) => void;
-  send: (personId: string, body: string) => void;
+  send: (personId: string, body: string) => { ok: true } | { ok: false; error: string };
+  sendMedia: (
+    personId: string,
+    input: { kind: "image" | "audio"; media: string; body?: string; durationMs?: number },
+  ) => { ok: true } | { ok: false; error: string };
+  toggleMute: (personId: string) => void;
+  toggleArchive: (personId: string) => void;
   block: (personId: string) => void;
   report: (personId: string, reason: string, note: string) => void;
   removeAccount: (username: string) => { ok: true } | { ok: false; error: string };
@@ -341,12 +193,15 @@ const initial = (): AlmaState => ({
   saved: ["yaw", "akosua"],
   blocked: [],
   reports: [],
+  sentAt: [],
   views: [
     { personId: "yaw", at: "2026-12-27T14:00:00.000Z" },
     { personId: "nana", at: "2026-12-27T11:10:00.000Z" },
     { personId: "abena", at: "2026-12-26T16:40:00.000Z" },
   ],
   messages: seedMessages,
+  muted: [],
+  archived: [],
   swipeBudget: 18,
   swipeDay: todayKey(),
   admirers: ["yaw", "abena", "kwesi"],
@@ -427,7 +282,7 @@ export const useAlma = create<AlmaStore>()(
           gender: "Prefer not to say",
           about: "",
           passions: [],
-          lookingFor: "Both",
+          lookingFor: "All",
           prompt: "A campus corner I keep going back to",
           answer: "",
           tone: "clay",
@@ -782,9 +637,9 @@ export const useAlma = create<AlmaStore>()(
       },
       sendSuper: (personId) => {
         const account = get().account();
-        if (!account?.premium) return { ok: false, error: "A stronger interest is part of Alma Premium." };
+        if (!account?.premium) return { ok: false, error: "A priority introduction is part of Alma Premium." };
         if (personId === get().sessionId) return { ok: false, error: "Pick someone else." };
-        if (get().superDay === todayKey()) return { ok: false, error: "Premium includes one stronger interest a day." };
+        if (get().superDay === todayKey()) return { ok: false, error: "Premium includes one priority introduction a day." };
         const mutual = replyPartners.has(personId) || get().admirers.includes(personId);
         const likes = get().likes.includes(personId) ? get().likes : [...get().likes, personId];
         let messages = get().messages;
@@ -795,7 +650,7 @@ export const useAlma = create<AlmaStore>()(
               id: id(),
               withId: personId,
               fromId: personId,
-              body: "You sent a stronger yes, and they had already said yes. Tell me one true thing about your week.",
+              body: "You sent a priority introduction, and they had already said yes. Tell me one true thing about your week.",
               at: new Date().toISOString(),
             },
           ];
@@ -873,13 +728,56 @@ export const useAlma = create<AlmaStore>()(
       send: (personId, body) => {
         const fromId = get().sessionId;
         const text = body.trim();
-        if (!fromId || !text || !get().canTalk(personId)) return;
+        if (!fromId || !text || !get().canTalk(personId)) return { ok: false, error: "This conversation is closed." };
+        const pace = paceSend(get().sentAt);
+        if (!pace.ok) return pace;
+        const now = Date.now();
         set({
+          sentAt: [...pace.recent, now],
           messages: [
             ...get().messages,
-            { id: id(), withId: personId, fromId, body: text, at: new Date().toISOString() },
+            { id: id(), withId: personId, fromId, body: text, at: new Date(now).toISOString(), kind: "text" },
           ],
+          archived: get().archived.filter((item) => item !== personId),
         });
+        return { ok: true };
+      },
+      sendMedia: (personId, input) => {
+        const fromId = get().sessionId;
+        if (!fromId || !input.media || !get().canTalk(personId)) return { ok: false, error: "This conversation is closed." };
+        const pace = paceSend(get().sentAt);
+        if (!pace.ok) return pace;
+        const now = Date.now();
+        set({
+          sentAt: [...pace.recent, now],
+          messages: [
+            ...get().messages,
+            {
+              id: id(),
+              withId: personId,
+              fromId,
+              body: input.body?.trim() || (input.kind === "audio" ? "Voice note" : "Photo"),
+              at: new Date(now).toISOString(),
+              kind: input.kind,
+              media: input.media,
+              durationMs: input.durationMs,
+            },
+          ],
+          archived: get().archived.filter((item) => item !== personId),
+        });
+        return { ok: true };
+      },
+      toggleMute: (personId) => {
+        const muted = get().muted.includes(personId)
+          ? get().muted.filter((item) => item !== personId)
+          : [...get().muted, personId];
+        set({ muted });
+      },
+      toggleArchive: (personId) => {
+        const archived = get().archived.includes(personId)
+          ? get().archived.filter((item) => item !== personId)
+          : [...get().archived, personId];
+        set({ archived });
       },
       block: (personId) => {
         set({
@@ -888,8 +786,17 @@ export const useAlma = create<AlmaStore>()(
         });
       },
       report: (personId, reason, note) => {
+        const thread = get()
+          .messages.filter((message) => message.withId === personId)
+          .sort((a, b) => a.at.localeCompare(b.at))
+          .map((message) => ({
+            fromId: message.fromId,
+            body: message.body,
+            at: message.at,
+            kind: message.kind ?? "text",
+          }));
         set({
-          reports: [{ personId, reason, note, at: new Date().toISOString() }, ...get().reports],
+          reports: [{ personId, reason, note, at: new Date().toISOString(), thread }, ...get().reports],
           blocked: get().blocked.includes(personId) ? get().blocked : [...get().blocked, personId],
         });
       },
@@ -940,7 +847,7 @@ export const useAlma = create<AlmaStore>()(
     }),
     {
       name: "alma-mingle",
-      version: 8,
+      version: 11,
       migrate: (persistedState, version) => {
         const state = persistedState as AlmaState;
         if (!state?.accounts || !state.people) return state;
@@ -1017,6 +924,25 @@ export const useAlma = create<AlmaStore>()(
           const ids = new Set(current.map((circle) => circle.id));
           state.started = [...seeded.filter((circle) => !ids.has(circle.id)), ...current];
         }
+        if (version < 9) {
+          state.muted = state.muted ?? [];
+          state.archived = state.archived ?? [];
+          state.people = state.people.map((person) => ({
+            ...person,
+            lookingFor: (person.lookingFor as string) === "Dating" ? "Mingle" : person.lookingFor,
+          }));
+          state.messages = (state.messages ?? []).map((message) => ({ ...message, kind: message.kind ?? "text" }));
+        }
+        if (version < 10) {
+          state.people = state.people.map((person) => ({
+            ...person,
+            lookingFor: (person.lookingFor as string) === "Both" || (person.lookingFor as string) === "Dating" ? ((person.lookingFor as string) === "Dating" ? "Mingle" : "All") : person.lookingFor,
+          }));
+        }
+        if (version < 11) {
+          state.reports = (state.reports ?? []).map((report) => ({ ...report, thread: report.thread ?? [] }));
+          state.sentAt = [];
+        }
         return state;
       },
       partialize: (state) => ({
@@ -1030,6 +956,8 @@ export const useAlma = create<AlmaStore>()(
         reports: state.reports,
         views: state.views,
         messages: state.messages,
+        muted: state.muted,
+        archived: state.archived,
         swipeBudget: state.swipeBudget,
         swipeDay: state.swipeDay,
         admirers: state.admirers,

@@ -44,16 +44,34 @@ export type Account = {
   pushNotices: NoticeMap;
 };
 
+export type MessageKind = "text" | "image" | "audio";
+
 export type Message = {
   id: string;
   withId: string;
   fromId: string;
   body: string;
   at: string;
+  kind?: MessageKind;
+  media?: string;
+  durationMs?: number;
 };
 
 export type ProfileView = { personId: string; at: string };
-export type Report = { personId: string; reason: string; note: string; at: string };
+export type ReportLine = {
+  fromId: string;
+  body: string;
+  at: string;
+  kind: "text" | "image" | "audio";
+};
+
+export type Report = {
+  personId: string;
+  reason: string;
+  note: string;
+  at: string;
+  thread: ReportLine[];
+};
 export type EventMark = { planId: string; fromId: string; toId: string };
 export type SeatHold = { planId: string; personId: string; until: string };
 
@@ -89,8 +107,11 @@ export type AlmaState = {
   saved: string[];
   blocked: string[];
   reports: Report[];
+  sentAt: number[];
   views: ProfileView[];
   messages: Message[];
+  muted: string[];
+  archived: string[];
   swipeBudget: number;
   swipeDay: string;
   admirers: string[];

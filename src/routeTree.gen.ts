@@ -11,11 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CampusRouteImport } from './routes/campus'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardRouteImport } from './routes/onboard'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetRouteImport } from './routes/reset'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as CampusIndexRouteImport } from './routes/campus/index'
 import { Route as CampusDiscoverRouteImport } from './routes/campus/discover'
@@ -28,6 +34,7 @@ import { Route as CampusProfileRouteImport } from './routes/campus/profile'
 import { Route as CampusSafetyRouteImport } from './routes/campus/safety'
 import { Route as CampusSavedRouteImport } from './routes/campus/saved'
 import { Route as CampusSettingsRouteImport } from './routes/campus/settings'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as CampusPeopleIdRouteImport } from './routes/campus/people.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -40,14 +47,34 @@ const CampusRoute = CampusRouteImport.update({
   path: '/campus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardRoute = OnboardRouteImport.update({
   id: '/onboard',
   path: '/onboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetRoute = ResetRouteImport.update({
@@ -63,6 +90,16 @@ const SafetyRoute = SafetyRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyRoute = VerifyRouteImport.update({
@@ -125,6 +162,11 @@ const CampusSettingsRoute = CampusSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => CampusRoute,
 } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CampusPeopleIdRoute = CampusPeopleIdRouteImport.update({
   id: '/people/$id',
   path: '/people/$id',
@@ -134,11 +176,17 @@ const CampusPeopleIdRoute = CampusPeopleIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/campus': typeof CampusRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/join': typeof JoinRoute
+  '/login': typeof LoginRoute
   '/onboard': typeof OnboardRoute
+  '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/safety': typeof SafetyRoute
   '/sign-in': typeof SignInRoute
+  '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/campus/discover': typeof CampusDiscoverRoute
   '/campus/groups': typeof CampusGroupsRoute
@@ -151,15 +199,22 @@ export interface FileRoutesByFullPath {
   '/campus/saved': typeof CampusSavedRoute
   '/campus/settings': typeof CampusSettingsRoute
   '/campus/': typeof CampusIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/campus/people/$id': typeof CampusPeopleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/join': typeof JoinRoute
+  '/login': typeof LoginRoute
   '/onboard': typeof OnboardRoute
+  '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/safety': typeof SafetyRoute
   '/sign-in': typeof SignInRoute
+  '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/campus/discover': typeof CampusDiscoverRoute
   '/campus/groups': typeof CampusGroupsRoute
@@ -172,17 +227,24 @@ export interface FileRoutesByTo {
   '/campus/saved': typeof CampusSavedRoute
   '/campus/settings': typeof CampusSettingsRoute
   '/campus': typeof CampusIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/campus/people/$id': typeof CampusPeopleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/campus': typeof CampusRouteWithChildren
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
   '/join': typeof JoinRoute
+  '/login': typeof LoginRoute
   '/onboard': typeof OnboardRoute
+  '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/safety': typeof SafetyRoute
   '/sign-in': typeof SignInRoute
+  '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/campus/discover': typeof CampusDiscoverRoute
   '/campus/groups': typeof CampusGroupsRoute
@@ -195,6 +257,7 @@ export interface FileRoutesById {
   '/campus/saved': typeof CampusSavedRoute
   '/campus/settings': typeof CampusSettingsRoute
   '/campus/': typeof CampusIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/campus/people/$id': typeof CampusPeopleIdRoute
 }
 export interface FileRouteTypes {
@@ -202,11 +265,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/campus'
+    | '/contact'
+    | '/cookies'
     | '/join'
+    | '/login'
     | '/onboard'
+    | '/privacy'
     | '/reset'
     | '/safety'
     | '/sign-in'
+    | '/support'
+    | '/terms'
     | '/verify'
     | '/campus/discover'
     | '/campus/groups'
@@ -219,15 +288,22 @@ export interface FileRouteTypes {
     | '/campus/saved'
     | '/campus/settings'
     | '/campus/'
+    | '/api/auth/$'
     | '/campus/people/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/contact'
+    | '/cookies'
     | '/join'
+    | '/login'
     | '/onboard'
+    | '/privacy'
     | '/reset'
     | '/safety'
     | '/sign-in'
+    | '/support'
+    | '/terms'
     | '/verify'
     | '/campus/discover'
     | '/campus/groups'
@@ -240,16 +316,23 @@ export interface FileRouteTypes {
     | '/campus/saved'
     | '/campus/settings'
     | '/campus'
+    | '/api/auth/$'
     | '/campus/people/$id'
   id:
     | '__root__'
     | '/'
     | '/campus'
+    | '/contact'
+    | '/cookies'
     | '/join'
+    | '/login'
     | '/onboard'
+    | '/privacy'
     | '/reset'
     | '/safety'
     | '/sign-in'
+    | '/support'
+    | '/terms'
     | '/verify'
     | '/campus/discover'
     | '/campus/groups'
@@ -262,18 +345,26 @@ export interface FileRouteTypes {
     | '/campus/saved'
     | '/campus/settings'
     | '/campus/'
+    | '/api/auth/$'
     | '/campus/people/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CampusRoute: typeof CampusRouteWithChildren
+  ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
   JoinRoute: typeof JoinRoute
+  LoginRoute: typeof LoginRoute
   OnboardRoute: typeof OnboardRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetRoute: typeof ResetRoute
   SafetyRoute: typeof SafetyRoute
   SignInRoute: typeof SignInRoute
+  SupportRoute: typeof SupportRoute
+  TermsRoute: typeof TermsRoute
   VerifyRoute: typeof VerifyRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +383,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/join': {
       id: '/join'
       path: '/join'
@@ -299,11 +404,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboard': {
       id: '/onboard'
       path: '/onboard'
       fullPath: '/onboard'
       preLoaderRoute: typeof OnboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset': {
@@ -325,6 +444,20 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify': {
@@ -411,6 +544,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampusSettingsRouteImport
       parentRoute: typeof CampusRoute
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/campus/people/$id': {
       id: '/campus/people/$id'
       path: '/people/$id'
@@ -457,12 +597,19 @@ const CampusRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CampusRoute: CampusRouteWithChildren,
+  ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
   JoinRoute: JoinRoute,
+  LoginRoute: LoginRoute,
   OnboardRoute: OnboardRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetRoute: ResetRoute,
   SafetyRoute: SafetyRoute,
   SignInRoute: SignInRoute,
+  SupportRoute: SupportRoute,
+  TermsRoute: TermsRoute,
   VerifyRoute: VerifyRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

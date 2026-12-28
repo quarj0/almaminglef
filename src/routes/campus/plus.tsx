@@ -20,7 +20,7 @@ const premiumPoints = [
   "200 introductions a day",
   "Five rewinds a day",
   "See who saved you",
-  "One stronger interest a day",
+  "One priority introduction a day",
   "Quiet browse — a visit is not added to their views",
   "Start one circle a month",
   "Host a plan every week",
@@ -102,7 +102,7 @@ function PlusPage() {
               disabled={boosted}
               onClick={() => {
                 const result = boost();
-                toast(result.ok ? "You lead the deck until midnight." : result.error);
+                toast(result.ok ? "Your profile leads the list until midnight." : result.error);
               }}
             >
               {boosted ? "Boost already used today" : "Boost until midnight"}

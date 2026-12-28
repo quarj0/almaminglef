@@ -109,12 +109,12 @@ function Insights() {
       </section>
       <section className="mb-8" aria-labelledby="stronger">
         <h2 id="stronger" className="text-2xl">
-          Stronger interest
+          Priority introductions
         </h2>
         {!plus && supers.length > 0 ? (
-          <p className="mt-2 text-muted">{supers.length} stronger {supers.length === 1 ? "interest is" : "interests are"} waiting. Names are on Alma Plus.</p>
+          <p className="mt-2 text-muted">{supers.length} priority {supers.length === 1 ? "introduction is" : "introductions are"} waiting. Names are on Alma Plus.</p>
         ) : supers.length === 0 ? (
-          <p className="mt-2 text-muted">No stronger interest yet.</p>
+          <p className="mt-2 text-muted">No priority introduction yet.</p>
         ) : (
           <ul className="mt-3 grid gap-3">
             {supers.map((id) => {
@@ -125,7 +125,7 @@ function Insights() {
                   <Portrait person={person} className="size-12 rounded-full" />
                   <div className="flex-1">
                     <p className="font-semibold">{person.name}</p>
-                    <p className="text-sm text-muted">Sent a stronger interest. You still choose.</p>
+                    <p className="text-sm text-muted">Sent a priority introduction. You still choose.</p>
                   </div>
                   <Link to="/campus/people/$id" params={{ id }} className={quietBtn}>
                     Open

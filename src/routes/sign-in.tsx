@@ -21,7 +21,7 @@ function SignIn() {
         <div>
           <h1 className="text-5xl">Pick up the conversation.</h1>
           <p className="mt-4 max-w-md text-lg text-muted">
-            Your matches, messages, and campus notes stay with your account. The preview keeps them on this device.
+            Your conversations, saved people, and campus notes stay with your account. The preview keeps them on this device.
           </p>
         </div>
         <form

@@ -41,7 +41,7 @@ export const prompts = [
   "Something I am learning outside my course",
 ] as const;
 
-export const lookingFor = ["Friendship", "Dating", "Both"] as const;
+export const lookingFor = ["Friendship", "Mingle", "Study", "Activities", "All"] as const;
 
 export const years = ["Year 1", "Year 2", "Year 3", "Year 4", "Year 5", "Year 6", "Masters"] as const;
 
@@ -60,7 +60,7 @@ export const emailNotices = [
   { key: "views", label: "Profile views", detail: "When someone opens your profile." },
   { key: "likes", label: "Interest", detail: "When someone wants to connect." },
   { key: "saved", label: "Saved you", detail: "When you are added to a shortlist." },
-  { key: "matches", label: "New matches", detail: "When interest is mutual." },
+  { key: "matches", label: "New conversations", detail: "When interest is mutual and you can talk." },
   { key: "reminders", label: "Profile reminders", detail: "A nudge to refresh your story." },
 ] as const;
 
@@ -69,7 +69,7 @@ export const pushNotices = [
   { key: "views", label: "Views", detail: "Someone looked at your profile." },
   { key: "likes", label: "Interest", detail: "Someone asked to connect." },
   { key: "saved", label: "Saved you", detail: "You were shortlisted." },
-  { key: "matches", label: "Matches", detail: "A mutual connection." },
+  { key: "matches", label: "Conversations", detail: "When you can both talk." },
 ] as const;
 
 export const campusPlans = [
@@ -135,14 +135,14 @@ export const campusPlans = [
   },
   {
     id: "match-watch",
-    title: "Match watch, no betting table",
+    title: "Sunday watch, no betting table",
     campus: "Kumasi Technical University",
     when: "Sunday · 5:00 pm",
     place: "Students' hall screen",
     lit: "The hall doors, which stay open",
     kind: "Watch",
     spots: 30,
-    detail: "One match, shared chairs, and an argument about the lineup that stays kind.",
+    detail: "One game, shared chairs, and an argument about the lineup that stays kind.",
     week: "this",
     phase: "open",
     plusOnly: false,
