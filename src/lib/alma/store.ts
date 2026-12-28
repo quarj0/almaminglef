@@ -1178,9 +1178,12 @@ export const useAlma = create<AlmaStore>()(
   ),
 );
 
+let liveTicket = 0;
 refreshLive = async () => {
   if (!roomOn() || !hasRoomToken()) return false;
+  const ticket = ++liveTicket;
   const data = await roomFetch("/session/");
+  if (ticket !== liveTicket) return Boolean(data.ok);
   const me = data.me as {
     id: string;
     username: string;
@@ -1284,7 +1287,7 @@ refreshLive = async () => {
     passStack: (data.passStack as string[]) ?? [],
     planBoard: (data.planBoard as BoardPlan[]) ?? [],
     circleBoard: (data.circleBoard as BoardCircle[]) ?? [],
-    sentAt: [],
+    sentAt: useAlma.getState().sentAt,
   });
   return true;
 };

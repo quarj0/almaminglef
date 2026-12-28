@@ -17,7 +17,8 @@ import {
 import { cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { SiteFooter } from "@/components/alma/site-footer";
 import { cn } from "@/lib/cn";
-import { useAlma, needsOnboarding, openRoom } from "@/lib/alma/store";
+import { roomOn } from "@/lib/alma/room";
+import { useAlma, needsOnboarding, openRoom, pullRoom } from "@/lib/alma/store";
 import type { Person } from "@/lib/alma/types";
 
 export const fieldClass =
@@ -156,6 +157,19 @@ export function Shell({ children }: { children: ReactNode }) {
     }
     if (needsOnboarding(account)) navigate({ to: "/onboard" });
   }, [hydrated, sessionId, account, navigate]);
+
+  useEffect(() => {
+    if (!hydrated || !sessionId || !roomOn()) return;
+    const tick = () => {
+      if (document.visibilityState === "visible") void pullRoom();
+    };
+    const timer = window.setInterval(tick, 10000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [hydrated, sessionId]);
 
   if (!hydrated || !me || needsOnboarding(account)) {
     return (
